@@ -7,7 +7,7 @@ Personal web portfolio (Technical Lead / Senior Unity & C# .NET Developer), host
 - Portfolio deck: https://docs.google.com/presentation/d/1yaqrhM-FyIOj7vs8buYjXvjUrMT9JfAZIXpaJe6MbhI
 - CV: https://docs.google.com/document/d/1UxNO59j0AU_5kg5EjMYr0qY4mD2osit19IbkaTgaGPw
 - Fetch plain text: `curl -sL "<doc-url>/export?format=txt"` (works for both; shared links).
-- Content lives in `data/*.json` (profile, projects, experience, skills, education); pages render from it. Update data first, UI second.
+- Content lives in `src/data/*.json` (profile, projects, experience, skills, education); pages render from it. Update data first, UI second.
 - Keep private: no phone number in the repo. Public contacts only: LinkedIn `linkedin.com/in/eduard-smilyi`, GitHub `github.com/EduardSmilyi`, email from CV.
 
 ## Profile (for tone/copy)
@@ -16,10 +16,12 @@ Projects: Echoes of the Sun, WWE Generations, Rogue Carrier (DevOps), Enklu Vers
 Tone: confident, concise, first-person, outcome-focused.
 
 ## Stack & constraints
-- Static site: plain HTML + CSS + vanilla JS (ES modules). **No build step, no framework, no npm deps** unless approved. Must work by opening `index.html` / any static server.
-- GitHub Pages: relative paths only (keeps it portable/local-friendly), `.nojekyll` present, 404.html, no server code. Deploy from `main` via Actions (checkout → upload-pages-artifact → deploy-pages) or branch deploy; Settings → Pages. Limits: 1 GB site, 100 GB/mo; publish delay up to ~10 min.
-- Quality bar: responsive (mobile-first), dark/light via `prefers-color-scheme`, semantic HTML, a11y (alt text, contrast, keyboard focus), Lighthouse ≥ 95, images optimized (webp, lazy), no layout shift, SEO/OG meta tags.
-- Layout: `index.html`, `assets/{css,js,img}`, `data/`, `CNAME` only if custom domain.
+- **Astro 7** static site (`output: 'static'`), Node 24 (`.nvmrc`; engines >=22.23.4), npm. Zero client JS by default; add islands/scripts only when needed. No UI framework or extra npm deps without approval.
+- Commands: `npm ci` · `npm run dev` · `npm run build` (→ `dist/`) · `npm run preview`. Build must pass before any commit.
+- Deploy: GitHub Actions `.github/workflows/deploy.yml` on push to `main` (withastro/action → deploy-pages). Settings → Pages → Source must be **GitHub Actions**. Never commit `dist/`.
+- `public/.nojekyll` ships in the artifact; add `public/404.html` or `src/pages/404.astro`. `site` is set in `astro.config.mjs`; no `base` (root domain). Use Astro URL helpers/absolute `/` paths. Limits: 1 GB site, 100 GB/mo; publish delay up to ~10 min.
+- Quality bar: responsive (mobile-first), dark/light via `prefers-color-scheme`, semantic HTML, a11y (alt text, contrast, keyboard focus), Lighthouse ≥ 95, images via `astro:assets` (webp, lazy), no layout shift, SEO/OG meta tags.
+- Layout: `src/{pages,layouts,components,styles,data}`, `public/` (static files, favicon), `astro.config.mjs`.
 
 ## Git
 - Work on `dev`; `main` is what Pages deploys. Merge via PR. Small, focused commits, imperative messages.
@@ -33,4 +35,4 @@ Tone: confident, concise, first-person, outcome-focused.
 - Keep tasks small enough for a local model; split anything needing cross-file design judgment and keep that part in Claude.
 
 ## Done = 
-Renders locally with no console errors, responsive at 375/768/1280px, links valid, content matches sources, committed on `dev`.
+`npm run build` passes, renders locally (`npm run preview`) with no console errors, responsive at 375/768/1280px, links valid, content matches sources, committed on `dev`.
