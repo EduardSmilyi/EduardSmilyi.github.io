@@ -1,0 +1,398 @@
+---
+import { Image, getImage } from 'astro:assets';
+import { render } from 'astro:content';
+import Icon from '../../components/Icon.astro';
+import TagList from '../../components/TagList.astro';
+import VideoEmbed from '../../components/VideoEmbed.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import site from '../../data/site.json';
+import { getProjects, projectUrl, type Project } from '../../lib/projects';
+
+export async function getStaticPaths() {
+  const projects = await getProjects();
+  return projects.map((project, index) => ({
+    params: { slug: project.id },
+    props: { project, previous: projects[index - 1], next: projects[index + 1] },
+  }));
+}
+
+interface Props {
+  project: Project;
+  previous?: Project;
+  next?: Project;
+}
+
+const { project, previous, next } = Astro.props;
+const { data } = project;
+const { ui } = site;
+const { Content } = await render(project);
+
+const socialImage = await getImage({ src: data.cover, width: 1200, height: 630, fit: 'cover', format: 'jpeg' });
+const meta = [data.company, data.period].filter(Boolean).join(' · ');
+---
+
+<BaseLayout title={data.title} description={`${data.tagline}. ${data.summary}`} image={socialImage.src} type="article">
+  <article class="project container">
+    <a class="back" href="/#projects">
+      <Icon name="arrow-left" size={18} />
+      {ui.project.back}
+    </a>
+
+    <header class="project__header">
+      {meta && <p class="eyebrow">{meta}</p>}
+      <h1>{data.title}</h1>
+      <p class="project__tagline">{data.tagline}</p>
+    </header>
+
+    <div class="project__media">
+      {
+        data.video ? (
+          <VideoEmbed url={data.video} title={data.title} poster={data.cover} posterAlt={data.coverAlt} />
+        ) : (
+          <Image
+            class="project__cover"
+            src={data.cover}
+            alt={data.coverAlt}
+            widths={[640, 960, 1280]}
+            sizes="(min-width: 64rem) 46rem, 100vw"
+            loading="eager"
+          />
+        )
+      }
+    </div>
+
+    <div class="project__layout">
+      <section class="project__work" aria-labelledby="work-title">
+        <h2 id="work-title">{ui.project.workTitle}</h2>
+        <div class="prose">
+          <Content />
+        </div>
+      </section>
+
+      <aside class="project__aside">
+        <dl class="facts">
+          <div>
+            <dt>{ui.project.roleLabel}</dt>
+            <dd>{data.role}</dd>
+          </div>
+          {
+            data.company && (
+              <div>
+                <dt>{ui.project.companyLabel}</dt>
+                <dd>{data.company}</dd>
+              </div>
+            )
+          }
+          {
+            data.period && (
+              <div>
+                <dt>{ui.project.periodLabel}</dt>
+                <dd>{data.period}</dd>
+              </div>
+            )
+          }
+        </dl>
+
+        <section aria-labelledby="tags-title">
+          <h2 class="aside-title" id="tags-title">{ui.project.tagsTitle}</h2>
+          <TagList
+            linked
+            tags={{ platforms: data.platforms, technologies: data.technologies, languages: data.languages }}
+          />
+        </section>
+
+        {
+          data.links.length > 0 && (
+            <section aria-labelledby="links-title">
+              <h2 class="aside-title" id="links-title">{ui.project.linksTitle}</h2>
+              <ul class="links">
+                {data.links.map((link) => (
+                  <li>
+                    <a class="button" href={link.url} target="_blank" rel="noopener">
+                      {link.label}
+                      <Icon name="external" size={16} />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
+      </aside>
+    </div>
+
+    {
+      data.gallery.length > 0 && (
+        <section class="gallery" aria-labelledby="gallery-title">
+          <h2 id="gallery-title">{ui.project.galleryTitle}</h2>
+          <ul class="gallery__grid">
+            {data.gallery.map((item) => (
+              <li>
+                <a
+                  href={item.src.src}
+                  target="_blank"
+                  rel="noopener"
+                  aria-label={`${ui.project.openImage}: ${item.alt}`}
+                >
+                  <Image
+                    src={item.src}
+                    alt={item.alt}
+                    widths={[360, 540, 720]}
+                    sizes="(min-width: 64rem) 22rem, (min-width: 40rem) 45vw, 92vw"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    <nav class="pager" aria-label={ui.project.back}>
+      {
+        previous ? (
+          <a class="pager__link" href={projectUrl(previous.id)} rel="prev">
+            <span class="pager__label">
+              <Icon name="arrow-left" size={16} />
+              {ui.project.previous}
+            </span>
+            <span class="pager__title">{previous.data.title}</span>
+          </a>
+        ) : (
+          <span />
+        )
+      }
+      {
+        next ? (
+          <a class="pager__link pager__link--next" href={projectUrl(next.id)} rel="next">
+            <span class="pager__label">
+              {ui.project.next}
+              <Icon name="arrow-right" size={16} />
+            </span>
+            <span class="pager__title">{next.data.title}</span>
+          </a>
+        ) : (
+          <span />
+        )
+      }
+    </nav>
+  </article>
+</BaseLayout>
+
+<style>
+  .project {
+    display: grid;
+    gap: 2rem;
+    padding-block: 2rem clamp(3rem, 8vw, 5rem);
+  }
+
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    justify-self: start;
+    color: var(--text-muted);
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .back:hover {
+    color: var(--accent);
+  }
+
+  .project__header {
+    display: grid;
+    gap: 0.6rem;
+  }
+
+  .project__tagline {
+    max-width: 44rem;
+    color: var(--text-muted);
+    font-size: 1.15rem;
+  }
+
+  .project__media {
+    max-width: 52rem;
+  }
+
+  .project__media :global(.project__cover) {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+
+  .project__layout {
+    display: grid;
+    gap: 2.5rem;
+    align-items: start;
+  }
+
+  .project__work {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .prose :global(ul) {
+    display: grid;
+    gap: 0.9rem;
+    list-style: none;
+  }
+
+  .prose :global(li) {
+    position: relative;
+    padding-left: 1.4rem;
+  }
+
+  .prose :global(li::before) {
+    content: '';
+    position: absolute;
+    top: 0.65em;
+    left: 0;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .prose :global(li li) {
+    margin-top: 0.4rem;
+  }
+
+  .project__aside {
+    display: grid;
+    gap: 1.5rem;
+    padding: 1.25rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+
+  .facts {
+    display: grid;
+    gap: 0.9rem;
+    margin: 0;
+  }
+
+  .facts dt {
+    color: var(--text-muted);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .facts dd {
+    margin: 0.1rem 0 0;
+    font-weight: 500;
+  }
+
+  .aside-title {
+    margin-bottom: 0.6rem;
+    color: var(--text-muted);
+    font-family: var(--font-body-stack);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    list-style: none;
+  }
+
+  .gallery {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .gallery__grid {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+    list-style: none;
+  }
+
+  .gallery__grid a {
+    display: block;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--bg-deep);
+  }
+
+  .gallery__grid :global(img) {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    transition: transform 0.4s;
+  }
+
+  .gallery__grid a:hover :global(img) {
+    transform: scale(1.04);
+  }
+
+  .pager {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: 1fr 1fr;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .pager__link {
+    display: grid;
+    gap: 0.25rem;
+    padding: 0.9rem 1.1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text);
+    text-decoration: none;
+    transition: border-color 0.2s;
+  }
+
+  .pager__link:hover {
+    border-color: var(--accent);
+  }
+
+  .pager__link--next {
+    grid-column: 2;
+    text-align: right;
+  }
+
+  .pager__label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--text-muted);
+    font-size: 0.82rem;
+  }
+
+  .pager__link--next .pager__label {
+    justify-content: flex-end;
+  }
+
+  .pager__title {
+    font-family: var(--font-heading-stack);
+    font-weight: 600;
+  }
+
+  @media (min-width: 60rem) {
+    .project__layout {
+      grid-template-columns: minmax(0, 1fr) 20rem;
+      gap: 3rem;
+    }
+
+    .project__aside {
+      position: sticky;
+      top: calc(var(--header-height) + 1.5rem);
+    }
+  }
+</style>

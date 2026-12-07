@@ -1,0 +1,70 @@
+{
+  "name": "Eduard Smilyi",
+  "homeTitle": "Eduard Smilyi | Technical Lead & Senior Unity Developer",
+  "description": "Portfolio of Eduard Smilyi, a Technical Lead and Senior Unity & C# .NET Developer with 11+ years of experience in games and interactive apps across PC, mobile, AR/VR and consoles.",
+  "locale": "en_US",
+  "ogImage": "/og.png",
+  "themeColor": "#122026",
+  "nav": [
+    {
+      "label": "About",
+      "href": "/#about"
+    },
+    {
+      "label": "Projects",
+      "href": "/#projects"
+    },
+    {
+      "label": "Links",
+      "href": "/#links"
+    }
+  ],
+  "video": {
+    "embedBase": "https://www.youtube-nocookie.com/embed/",
+    "watchBase": "https://www.youtube.com/watch?v="
+  },
+  "ui": {
+    "skipToContent": "Skip to content",
+    "homeLabel": "Home",
+    "navLabel": "Main navigation",
+    "aboutTitle": "About me",
+    "linksTitle": "Find me online",
+    "projectsTitle": "Projects",
+    "projectsIntro": "A selection of games and interactive apps I have worked on. Filter by name, platform, technology or language.",
+    "projectsCount": "projects in this portfolio",
+    "filter": {
+      "searchLabel": "Search by name",
+      "searchPlaceholder": "Search projects…",
+      "reset": "Reset filters",
+      "result": "Showing {shown} of {total} projects",
+      "empty": "No projects match these filters.",
+      "facets": {
+        "platforms": "Platforms",
+        "technologies": "Technologies",
+        "languages": "Languages"
+      }
+    },
+    "project": {
+      "back": "All projects",
+      "roleLabel": "Role",
+      "companyLabel": "Company",
+      "periodLabel": "Period",
+      "workTitle": "What I did",
+      "tagsTitle": "Tags",
+      "linksTitle": "Links",
+      "galleryTitle": "Gallery",
+      "videoTitle": "Video",
+      "playVideo": "Play video",
+      "watchOnYoutube": "Watch on YouTube",
+      "previous": "Previous project",
+      "next": "Next project",
+      "openImage": "Open image in full size"
+    },
+    "notFound": {
+      "title": "Page not found",
+      "text": "The page you are looking for does not exist or has been moved.",
+      "action": "Back to the home page"
+    },
+    "footer": "All rights reserved."
+  }
+}

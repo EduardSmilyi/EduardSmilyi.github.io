@@ -1,0 +1,198 @@
+---
+import '../styles/global.css';
+import { Font, Image } from 'astro:assets';
+import { getEntry } from 'astro:content';
+import Icon from '../components/Icon.astro';
+import logo from '../assets/logo.webp';
+import site from '../data/site.json';
+
+interface Props {
+  /** Page title. Omit on the home page to use the full site title. */
+  title?: string;
+  description?: string;
+  /** Absolute path or URL of the social preview image. */
+  image?: string;
+  type?: 'website' | 'article';
+}
+
+const { title, description = site.description, image = site.ogImage, type = 'website' } = Astro.props;
+const { ui } = site;
+
+const pageTitle = title ? `${title} | ${site.name}` : site.homeTitle;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImage = new URL(image, Astro.site);
+const profile = (await getEntry('profile', 'main'))!.data;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content={site.themeColor} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:locale" content={site.locale} />
+    <meta property="og:type" content={type} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <Font cssVariable="--font-heading" preload />
+    <Font cssVariable="--font-body" preload />
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">{ui.skipToContent}</a>
+
+    <header class="site-header">
+      <div class="container site-header__inner">
+        <a class="brand" href="/" aria-label={`${site.name} - ${ui.homeLabel}`}>
+          <Image src={logo} alt="" width={40} height={40} class="brand__logo" />
+          <span class="brand__name">{site.name}</span>
+        </a>
+        <nav aria-label={ui.navLabel}>
+          <ul class="nav">
+            {
+              site.nav.map((item) => (
+                <li>
+                  <a href={item.href}>{item.label}</a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container site-footer__inner">
+        <p>© {new Date().getFullYear()} {site.name}. {ui.footer}</p>
+        <ul class="social">
+          {
+            profile.links.map((link) => (
+              <li>
+                <a href={link.url} aria-label={link.label} rel="me noopener">
+                  <Icon name={link.icon} size={20} />
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </footer>
+  </body>
+</html>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    border-bottom: 1px solid var(--border);
+    background: color-mix(in srgb, var(--bg) 82%, transparent);
+    backdrop-filter: blur(12px);
+  }
+
+  .site-header__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: var(--header-height);
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+    color: var(--text);
+    font-family: var(--font-heading-stack);
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .brand__logo {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+
+  .nav {
+    display: flex;
+    gap: 0.25rem;
+    list-style: none;
+  }
+
+  .nav a {
+    display: block;
+    padding: 0.45rem 0.8rem;
+    border-radius: 999px;
+    color: var(--text-muted);
+    font-weight: 500;
+    text-decoration: none;
+    transition:
+      color 0.2s,
+      background-color 0.2s;
+  }
+
+  .nav a:hover {
+    background: var(--accent-soft);
+    color: var(--text);
+  }
+
+  .site-footer {
+    border-top: 1px solid var(--border);
+    background: var(--bg-deep);
+    color: var(--text-muted);
+    font-size: 0.9rem;
+  }
+
+  .site-footer__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 1.5rem;
+  }
+
+  .social {
+    display: flex;
+    gap: 0.5rem;
+    list-style: none;
+  }
+
+  .social a {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    color: var(--text-muted);
+    transition:
+      color 0.2s,
+      background-color 0.2s;
+  }
+
+  .social a:hover {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  @media (max-width: 30rem) {
+    .brand__name {
+      display: none;
+    }
+  }
+</style>

@@ -1,0 +1,306 @@
+---
+import { FACETS, type Facet, type FacetOption } from '../lib/projects';
+import site from '../data/site.json';
+import Icon from './Icon.astro';
+
+interface Props {
+  options: Record<Facet, FacetOption[]>;
+}
+
+const { options } = Astro.props;
+const { filter } = site.ui;
+---
+
+<!--
+  Progressive enhancement: the form stays hidden until the script below runs,
+  so visitors without JavaScript simply see the full project list.
+  The script filters elements marked [data-project] inside [data-project-list]:
+  name search + tag chips (OR inside a group, AND between groups), synced to the URL query.
+-->
+<form class="filter" data-filter hidden role="search" aria-label={filter.searchLabel} novalidate>
+  <div class="filter__search">
+    <Icon name="search" size={18} />
+    <label class="visually-hidden" for="filter-q">{filter.searchLabel}</label>
+    <input
+      id="filter-q"
+      class="filter__input"
+      type="search"
+      name="q"
+      placeholder={filter.searchPlaceholder}
+      autocomplete="off"
+      spellcheck="false"
+    />
+  </div>
+
+  <div class="filter__groups">
+    {
+      FACETS.filter((facet) => options[facet].length > 0).map((facet) => (
+        <fieldset class="filter__group" data-facet-group={facet}>
+          <legend class="filter__legend">{filter.facets[facet]}</legend>
+          <ul class="filter__chips">
+            {options[facet].map((option) => (
+              <li>
+                <button
+                  type="button"
+                  class="tag chip"
+                  data-facet={facet}
+                  data-value={option.slug}
+                  aria-pressed="false"
+                >
+                  {option.value}
+                  <span class="chip__count">{option.count}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </fieldset>
+      ))
+    }
+  </div>
+
+  <div class="filter__footer">
+    <p class="filter__status" role="status" aria-live="polite" data-status data-template={filter.result}></p>
+    <button type="button" class="filter__reset" data-reset hidden>
+      <Icon name="x" size={16} />
+      {filter.reset}
+    </button>
+  </div>
+</form>
+
+<style>
+  .filter {
+    display: grid;
+    gap: 1.1rem;
+    margin-bottom: 1.75rem;
+    padding: 1.1rem 1.25rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+
+  .filter[hidden] {
+    display: none;
+  }
+
+  .filter__search {
+    position: relative;
+    display: flex;
+    align-items: center;
+    max-width: 28rem;
+    color: var(--text-muted);
+  }
+
+  .filter__search :global(svg) {
+    position: absolute;
+    left: 0.9rem;
+    pointer-events: none;
+  }
+
+  .filter__input {
+    width: 100%;
+    padding: 0.65rem 1rem 0.65rem 2.5rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--bg);
+    color: var(--text);
+    font: inherit;
+  }
+
+  .filter__input::placeholder {
+    color: var(--text-muted);
+  }
+
+  .filter__input:focus-visible {
+    border-color: var(--accent);
+    outline-offset: 2px;
+  }
+
+  .filter__groups {
+    display: grid;
+    gap: 0.9rem;
+  }
+
+  .filter__group {
+    display: grid;
+    gap: 0.5rem;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .filter__legend {
+    padding: 0;
+    color: var(--text-muted);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .filter__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    list-style: none;
+  }
+
+  .chip {
+    gap: 0.45rem;
+    padding-block: 0.25rem;
+    font-family: inherit;
+    cursor: pointer;
+    transition:
+      background-color 0.15s,
+      color 0.15s;
+  }
+
+  .chip:hover {
+    background: color-mix(in srgb, var(--tag-color) 24%, transparent);
+  }
+
+  .chip[aria-pressed='true'] {
+    border-color: var(--tag-color);
+    background: var(--tag-color);
+    color: var(--accent-ink);
+  }
+
+  .chip__count {
+    font-size: 0.7rem;
+    font-weight: 500;
+    opacity: 0.75;
+  }
+
+  .filter__footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .filter__status {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+  }
+
+  .filter__reset {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.3rem 0.8rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    font-size: 0.85rem;
+    cursor: pointer;
+  }
+
+  .filter__reset[hidden] {
+    display: none;
+  }
+
+  .filter__reset:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+</style>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-filter]');
+  const list = document.querySelector<HTMLElement>('[data-project-list]');
+
+  if (form && list) {
+    const items = [...list.querySelectorAll<HTMLElement>('[data-project]')];
+    const empty = document.querySelector<HTMLElement>('[data-empty]');
+    const status = form.querySelector<HTMLElement>('[data-status]');
+    const reset = form.querySelector<HTMLButtonElement>('[data-reset]');
+    const input = form.querySelector<HTMLInputElement>('input[name="q"]');
+    const chips = [...form.querySelectorAll<HTMLButtonElement>('.chip')];
+    const facets = [...form.querySelectorAll<HTMLElement>('[data-facet-group]')].map(
+      (group) => group.dataset.facetGroup as string,
+    );
+
+    const selected = new Map<string, Set<string>>(facets.map((facet) => [facet, new Set<string>()]));
+    let query = '';
+
+    // Restore state from the URL: ?q=text&platforms=pc,vr&technologies=unity
+    const params = new URLSearchParams(location.search);
+    query = (params.get('q') ?? '').trim().toLowerCase();
+    if (input) input.value = params.get('q') ?? '';
+    for (const facet of facets) {
+      for (const value of (params.get(facet) ?? '').split(',')) {
+        if (value) selected.get(facet)?.add(value);
+      }
+    }
+
+    const matches = (item: HTMLElement): boolean => {
+      if (query && !(item.dataset.name ?? '').includes(query)) return false;
+      return facets.every((facet) => {
+        const wanted = selected.get(facet)!;
+        if (wanted.size === 0) return true;
+        const tags = (item.getAttribute(`data-${facet}`) ?? '').split(' ');
+        return tags.some((tag) => wanted.has(tag));
+      });
+    };
+
+    const update = () => {
+      let shown = 0;
+      for (const item of items) {
+        const visible = matches(item);
+        item.hidden = !visible;
+        if (visible) shown += 1;
+      }
+      for (const chip of chips) {
+        const active = selected.get(chip.dataset.facet ?? '')?.has(chip.dataset.value ?? '') ?? false;
+        chip.setAttribute('aria-pressed', String(active));
+      }
+      const active = query !== '' || [...selected.values()].some((set) => set.size > 0);
+      if (reset) reset.hidden = !active;
+      if (empty) empty.hidden = shown !== 0;
+      if (status) {
+        status.textContent = (status.dataset.template ?? '')
+          .replace('{shown}', String(shown))
+          .replace('{total}', String(items.length));
+      }
+
+      const next = new URLSearchParams();
+      if (query) next.set('q', input?.value.trim() ?? query);
+      for (const [facet, values] of selected) {
+        if (values.size > 0) next.set(facet, [...values].join(','));
+      }
+      const search = next.toString();
+      history.replaceState(null, '', `${location.pathname}${search ? `?${search}` : ''}${location.hash}`);
+    };
+
+    input?.addEventListener('input', () => {
+      query = input.value.trim().toLowerCase();
+      update();
+    });
+    form.addEventListener('submit', (event) => event.preventDefault());
+
+    for (const chip of chips) {
+      chip.addEventListener('click', () => {
+        const set = selected.get(chip.dataset.facet ?? '');
+        const value = chip.dataset.value ?? '';
+        if (!set) return;
+        if (set.has(value)) set.delete(value);
+        else set.add(value);
+        update();
+      });
+    }
+
+    reset?.addEventListener('click', () => {
+      query = '';
+      if (input) input.value = '';
+      for (const set of selected.values()) set.clear();
+      update();
+      input?.focus();
+    });
+
+    form.hidden = false;
+    update();
+  }
+</script>

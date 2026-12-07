@@ -1,0 +1,307 @@
+/* Design tokens follow the Eduard Smilyi YouTube channel style: dark teal base, cyan accent,
+   Poppins headings, Inter body. The light theme is used when the visitor's system prefers light. */
+
+:root {
+  color-scheme: dark light;
+
+  /* Brand palette */
+  --teal-base: #122026;
+  --teal-deep: #0b161a;
+  --teal-mid: #23434f;
+  --cyan: #00e5ff;
+  --white: #f0f4f7;
+
+  /* Semantic tokens (dark) */
+  --bg: var(--teal-base);
+  --bg-deep: var(--teal-deep);
+  --surface: #172c34;
+  --surface-raised: #1d3640;
+  --border: var(--teal-mid);
+  --text: var(--white);
+  --text-muted: #a9bdc6;
+  --accent: var(--cyan);
+  --accent-ink: #04222a; /* text on top of the accent colour */
+  --accent-soft: color-mix(in srgb, var(--cyan) 14%, transparent);
+  --grid-line: color-mix(in srgb, var(--cyan) 6%, transparent);
+  --shadow: 0 10px 30px rgb(0 0 0 / 0.35);
+
+  /* Tag colours, one per facet (from the cover palette in the style guide) */
+  --tag-platforms: #00e5ff;
+  --tag-technologies: #4ade80;
+  --tag-languages: #ff9d3d;
+
+  /* Type */
+  --font-heading-stack: var(--font-heading, 'Poppins'), system-ui, sans-serif;
+  --font-body-stack: var(--font-body, 'Inter'), system-ui, sans-serif;
+
+  /* Layout */
+  --container: 70rem;
+  --gutter: clamp(1rem, 4vw, 2rem);
+  --radius: 1rem;
+  --radius-sm: 0.5rem;
+  --header-height: 4rem;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #f2f8fa;
+    --bg-deep: #e6f0f3;
+    --surface: #ffffff;
+    --surface-raised: #ffffff;
+    --border: #c9dde3;
+    --text: #122026;
+    --text-muted: #44616b;
+    --accent: #007c91;
+    --accent-ink: #ffffff;
+    --accent-soft: color-mix(in srgb, #007c91 12%, transparent);
+    --grid-line: color-mix(in srgb, #007c91 8%, transparent);
+    --shadow: 0 10px 30px rgb(18 32 38 / 0.12);
+
+    --tag-platforms: #00697b;
+    --tag-technologies: #17753c;
+    --tag-languages: #a34e00;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--header-height) + 1rem);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body-stack);
+  font-size: 1rem;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+main {
+  flex: 1;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  font-family: var(--font-heading-stack);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: clamp(2.25rem, 6vw, 3.75rem);
+}
+
+h2 {
+  font-size: clamp(1.6rem, 3.5vw, 2.25rem);
+}
+
+h3 {
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+a {
+  color: var(--accent);
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+/* Helpers */
+.container {
+  width: min(100% - 2 * var(--gutter), var(--container));
+  margin-inline: auto;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  left: var(--gutter);
+  top: -4rem;
+  z-index: 100;
+  padding: 0.6rem 1rem;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  top: 0.75rem;
+}
+
+.section {
+  padding-block: clamp(3rem, 8vw, 5.5rem);
+}
+
+.section__header {
+  display: grid;
+  gap: 0.6rem;
+  margin-bottom: 2rem;
+}
+
+.section__intro {
+  max-width: 42rem;
+  color: var(--text-muted);
+}
+
+.eyebrow {
+  margin: 0;
+  color: var(--accent);
+  font-family: var(--font-heading-stack);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* Circuit-board style backdrop used by the hero and the 404 page */
+.bg-circuit {
+  background:
+    radial-gradient(48rem 26rem at 88% -8%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 62%),
+    radial-gradient(34rem 22rem at -8% 30%, color-mix(in srgb, var(--teal-mid) 55%, transparent), transparent 65%),
+    linear-gradient(var(--grid-line) 1px, transparent 1px) 0 0 / 2.5rem 2.5rem,
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px) 0 0 / 2.5rem 2.5rem,
+    var(--bg);
+}
+
+/* Buttons */
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.7rem 1.15rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    background-color 0.2s,
+    transform 0.2s;
+}
+
+.button:hover {
+  border-color: var(--accent);
+  background: var(--surface-raised);
+  text-decoration: none;
+}
+
+.button--primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.button--primary:hover {
+  background: color-mix(in srgb, var(--accent) 88%, white);
+}
+
+/* Tag chips, coloured by facet (platforms / technologies / languages) */
+.tag {
+  --tag-color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  padding: 0.12rem 0.6rem;
+  border: 1px solid color-mix(in srgb, var(--tag-color) 45%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--tag-color) 12%, transparent);
+  color: var(--tag-color);
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.5;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.tag[data-facet='platforms'] {
+  --tag-color: var(--tag-platforms);
+}
+
+.tag[data-facet='technologies'] {
+  --tag-color: var(--tag-technologies);
+}
+
+.tag[data-facet='languages'] {
+  --tag-color: var(--tag-languages);
+}
+
+a.tag:hover {
+  background: color-mix(in srgb, var(--tag-color) 24%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
