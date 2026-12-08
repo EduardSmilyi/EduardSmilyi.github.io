@@ -13,10 +13,6 @@
     {
       "label": "Projects",
       "href": "/#projects"
-    },
-    {
-      "label": "Links",
-      "href": "/#links"
     }
   ],
   "video": {
@@ -37,6 +33,7 @@
       "searchPlaceholder": "Search projects…",
       "reset": "Reset filters",
       "result": "Showing {shown} of {total} projects",
+      "selectedCount": "{count} selected",
       "empty": "No projects match these filters.",
       "facets": {
         "platforms": "Platforms",

@@ -26,14 +26,27 @@ const displayUrl = (url: string): string =>
         <p class="eyebrow">{profile.headline}</p>
         <h1 id="hero-title">{profile.name}</h1>
         <blockquote class="hero__quote">{profile.quote}</blockquote>
-        {profile.summary.map((paragraph) => <p class="hero__summary">{paragraph}</p>)}
+        <div class="hero__summaries">
+          {profile.summary.map((paragraph) => <p class="hero__summary">{paragraph}</p>)}
+        </div>
 
         <div class="hero__actions">
           <a class="button button--primary" href="#projects">
             {ui.projectsTitle}
             <Icon name="arrow-right" size={18} />
           </a>
-          <a class="button" href="#links">{ui.linksTitle}</a>
+          <ul class="contacts" aria-label={ui.linksTitle}>
+            {
+              profile.links.map((link) => (
+                <li>
+                  <a class="contact" href={link.url} rel="me noopener" title={displayUrl(link.url)}>
+                    <Icon name={link.icon} size={18} />
+                    <span>{link.label}</span>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
         </div>
 
         <ul class="stats">
@@ -58,7 +71,7 @@ const displayUrl = (url: string): string =>
             src={profile.avatar}
             alt={profile.avatarAlt}
             widths={[320, 480, 640]}
-            sizes="(min-width: 48rem) 22rem, 16rem"
+            sizes="(min-width: 48rem) 18rem, 30vw"
             loading="eager"
             fetchpriority="high"
             class="avatar__image"
@@ -94,50 +107,28 @@ const displayUrl = (url: string): string =>
       <p class="empty" data-empty hidden>{ui.filter.empty}</p>
     </div>
   </section>
-
-  <section class="section links" id="links" aria-labelledby="links-title">
-    <div class="container">
-      <header class="section__header">
-        <h2 id="links-title">{ui.linksTitle}</h2>
-      </header>
-      <ul class="link-grid">
-        {
-          profile.links.map((link) => (
-            <li>
-              <a class="link-card" href={link.url} rel="me noopener">
-                <span class="link-card__icon"><Icon name={link.icon} size={24} /></span>
-                <span class="link-card__text">
-                  <span class="link-card__label">{link.label}</span>
-                  <span class="link-card__url">{displayUrl(link.url)}</span>
-                </span>
-              </a>
-            </li>
-          ))
-        }
-      </ul>
-    </div>
-  </section>
 </BaseLayout>
 
 <style>
   .hero {
     border-bottom: 1px solid var(--border);
-    padding-block: clamp(2.5rem, 7vw, 5.5rem);
+    padding-block: clamp(1.25rem, 3.5vw, 3rem);
   }
 
   .hero__inner {
     display: grid;
     align-items: center;
-    gap: 2.5rem;
+    gap: clamp(1.25rem, 4vw, 3rem);
   }
 
   .hero__text {
     display: grid;
-    gap: 1.1rem;
+    gap: 0.8rem;
     justify-items: start;
   }
 
   .hero__text h1 {
+    font-size: clamp(2rem, 4.5vw, 3rem);
     background: linear-gradient(120deg, var(--text) 30%, var(--accent));
     -webkit-background-clip: text;
     background-clip: text;
@@ -150,36 +141,81 @@ const displayUrl = (url: string): string =>
     border-left: 3px solid var(--accent);
     color: var(--text);
     font-family: var(--font-heading-stack);
-    font-size: clamp(1.05rem, 2.2vw, 1.3rem);
+    font-size: clamp(0.98rem, 1.8vw, 1.15rem);
     font-weight: 600;
     line-height: 1.45;
   }
 
+  .hero__summaries {
+    display: grid;
+    gap: 0.5rem;
+  }
+
   .hero__summary {
-    max-width: 40rem;
+    max-width: 48rem;
     color: var(--text-muted);
+    font-size: 0.95rem;
+    line-height: 1.55;
   }
 
   .hero__actions {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: 0.75rem;
     margin-top: 0.5rem;
+  }
+
+  .contacts {
+    display: flex;
+    flex-wrap: wrap;
+    flex: 1 1 auto;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .contact {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--text);
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+  }
+
+  @media (hover: hover) {
+    .contact {
+      transition: border-color 0.2s, transform 0.2s;
+    }
+
+    .contact:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
   }
 
   .stats {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.75rem;
-    margin-top: 0.75rem;
+    gap: 0.5rem;
+    margin-top: 0.25rem;
     list-style: none;
   }
 
   .stat {
     display: grid;
+    flex: 1 1 auto;
     gap: 0.1rem;
-    min-width: 8rem;
-    padding: 0.75rem 1rem;
+    min-width: 0;
+    padding: 0.5rem 0.85rem;
     border: 1px solid var(--border);
     border-radius: var(--radius-sm);
     background: color-mix(in srgb, var(--surface) 80%, transparent);
@@ -188,25 +224,26 @@ const displayUrl = (url: string): string =>
   .stat__value {
     color: var(--accent);
     font-family: var(--font-heading-stack);
-    font-size: 1.25rem;
+    font-size: 1.05rem;
     font-weight: 700;
     line-height: 1.2;
   }
 
   .stat__label {
     color: var(--text-muted);
-    font-size: 0.82rem;
+    font-size: 0.78rem;
     line-height: 1.35;
   }
 
   .hero__media {
     display: grid;
     justify-items: center;
+    order: -1;
   }
 
   .avatar {
     position: relative;
-    width: min(100%, 22rem);
+    width: clamp(6.5rem, 28vw, 18rem);
     aspect-ratio: 1;
   }
 
@@ -234,8 +271,8 @@ const displayUrl = (url: string): string =>
     position: absolute;
     right: 0;
     bottom: 0.5rem;
-    width: 4.5rem;
-    height: 4.5rem;
+    width: clamp(2.75rem, 28%, 4.5rem);
+    height: clamp(2.75rem, 28%, 4.5rem);
     padding: 0.2rem;
     border-radius: 50%;
     background: var(--bg);
@@ -244,7 +281,7 @@ const displayUrl = (url: string): string =>
 
   .project-grid {
     display: grid;
-    gap: 1.25rem;
+    gap: clamp(1rem, 2vw, 1.5rem);
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 19.5rem), 1fr));
     list-style: none;
   }
@@ -259,81 +296,13 @@ const displayUrl = (url: string): string =>
     text-align: center;
   }
 
-  .links {
-    border-top: 1px solid var(--border);
-    background: var(--bg-deep);
-  }
-
-  .link-grid {
-    display: grid;
-    gap: 1rem;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
-    list-style: none;
-  }
-
-  .link-card {
-    display: flex;
-    align-items: center;
-    gap: 0.9rem;
-    padding: 1rem 1.1rem;
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    background: var(--surface);
-    color: var(--text);
-    text-decoration: none;
-    transition:
-      border-color 0.2s,
-      transform 0.2s;
-  }
-
-  .link-card:hover {
-    border-color: var(--accent);
-    transform: translateY(-2px);
-  }
-
-  .link-card__icon {
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: 3rem;
-    height: 3rem;
-    border-radius: 50%;
-    background: var(--accent-soft);
-    color: var(--accent);
-  }
-
-  .link-card__text {
-    display: grid;
-    min-width: 0;
-  }
-
-  .link-card__label {
-    font-family: var(--font-heading-stack);
-    font-weight: 600;
-  }
-
-  .link-card__url {
-    overflow: hidden;
-    color: var(--text-muted);
-    font-size: 0.85rem;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
   @media (min-width: 48rem) {
     .hero__inner {
-      grid-template-columns: 1fr auto;
-      gap: 4rem;
+      grid-template-columns: minmax(0, 1fr) auto;
     }
-  }
 
-  @media (max-width: 47.99rem) {
     .hero__media {
-      order: -1;
-    }
-
-    .avatar {
-      width: 14rem;
+      order: 0;
     }
   }
 </style>

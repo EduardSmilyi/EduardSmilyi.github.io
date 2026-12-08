@@ -54,12 +54,35 @@ const meta = [data.company, data.period].filter(Boolean).join(' · ');
             src={data.cover}
             alt={data.coverAlt}
             widths={[640, 960, 1280]}
-            sizes="(min-width: 64rem) 46rem, 100vw"
+            sizes="(min-width: 56rem) 52rem, 100vw"
             loading="eager"
           />
         )
       }
     </div>
+
+    <dl class="facts">
+      <div>
+        <dt>{ui.project.roleLabel}</dt>
+        <dd>{data.role}</dd>
+      </div>
+      {
+        data.company && (
+          <div>
+            <dt>{ui.project.companyLabel}</dt>
+            <dd>{data.company}</dd>
+          </div>
+        )
+      }
+      {
+        data.period && (
+          <div>
+            <dt>{ui.project.periodLabel}</dt>
+            <dd>{data.period}</dd>
+          </div>
+        )
+      }
+    </dl>
 
     <div class="project__layout">
       <section class="project__work" aria-labelledby="work-title">
@@ -70,29 +93,6 @@ const meta = [data.company, data.period].filter(Boolean).join(' · ');
       </section>
 
       <aside class="project__aside">
-        <dl class="facts">
-          <div>
-            <dt>{ui.project.roleLabel}</dt>
-            <dd>{data.role}</dd>
-          </div>
-          {
-            data.company && (
-              <div>
-                <dt>{ui.project.companyLabel}</dt>
-                <dd>{data.company}</dd>
-              </div>
-            )
-          }
-          {
-            data.period && (
-              <div>
-                <dt>{ui.project.periodLabel}</dt>
-                <dd>{data.period}</dd>
-              </div>
-            )
-          }
-        </dl>
-
         <section aria-labelledby="tags-title">
           <h2 class="aside-title" id="tags-title">{ui.project.tagsTitle}</h2>
           <TagList
@@ -184,13 +184,14 @@ const meta = [data.company, data.period].filter(Boolean).join(' · ');
 <style>
   .project {
     display: grid;
-    gap: 2rem;
+    gap: clamp(1.25rem, 3vw, 2rem);
     padding-block: 2rem clamp(3rem, 8vw, 5rem);
   }
 
   .back {
     display: inline-flex;
     align-items: center;
+    min-height: 2.75rem;
     gap: 0.5rem;
     justify-self: start;
     color: var(--text-muted);
@@ -274,8 +275,14 @@ const meta = [data.company, data.period].filter(Boolean).join(' · ');
 
   .facts {
     display: grid;
-    gap: 0.9rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+    gap: 0.9rem 1.5rem;
+    max-width: 52rem;
     margin: 0;
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
   }
 
   .facts dt {
@@ -289,6 +296,7 @@ const meta = [data.company, data.period].filter(Boolean).join(' · ');
   .facts dd {
     margin: 0.1rem 0 0;
     font-weight: 500;
+    overflow-wrap: anywhere;
   }
 
   .aside-title {
@@ -335,8 +343,10 @@ const meta = [data.company, data.period].filter(Boolean).join(' · ');
     transition: transform 0.4s;
   }
 
-  .gallery__grid a:hover :global(img) {
-    transform: scale(1.04);
+  @media (hover: hover) {
+    .gallery__grid a:hover :global(img) {
+      transform: scale(1.04);
+    }
   }
 
   .pager {
@@ -350,6 +360,7 @@ const meta = [data.company, data.period].filter(Boolean).join(' · ');
   .pager__link {
     display: grid;
     gap: 0.25rem;
+    min-height: 2.75rem;
     padding: 0.9rem 1.1rem;
     border: 1px solid var(--border);
     border-radius: var(--radius);
@@ -382,14 +393,18 @@ const meta = [data.company, data.period].filter(Boolean).join(' · ');
   .pager__title {
     font-family: var(--font-heading-stack);
     font-weight: 600;
+    overflow-wrap: anywhere;
   }
 
   @media (min-width: 60rem) {
     .project__layout {
-      grid-template-columns: minmax(0, 1fr) 20rem;
+      grid-template-columns: minmax(0, 1fr) clamp(17rem, 26vw, 22rem);
       gap: 3rem;
     }
+  }
 
+  /* Sticky aside only when there is vertical room for it to be useful. */
+  @media (min-width: 60rem) and (min-height: 40rem) {
     .project__aside {
       position: sticky;
       top: calc(var(--header-height) + 1.5rem);

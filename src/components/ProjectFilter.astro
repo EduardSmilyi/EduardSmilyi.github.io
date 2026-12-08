@@ -15,47 +15,61 @@ const { filter } = site.ui;
   Progressive enhancement: the form stays hidden until the script below runs,
   so visitors without JavaScript simply see the full project list.
   The script filters elements marked [data-project] inside [data-project-list]:
-  name search + tag chips (OR inside a group, AND between groups), synced to the URL query.
+  name search + per-facet dropdowns of tag checkboxes (OR inside a facet, AND between facets),
+  synced to the URL query. Each facet is a native <details>; its checkboxes allow
+  multi-selection and the badge shows how many values are selected in that facet.
 -->
 <form class="filter" data-filter hidden role="search" aria-label={filter.searchLabel} novalidate>
-  <div class="filter__search">
-    <Icon name="search" size={18} />
-    <label class="visually-hidden" for="filter-q">{filter.searchLabel}</label>
-    <input
-      id="filter-q"
-      class="filter__input"
-      type="search"
-      name="q"
-      placeholder={filter.searchPlaceholder}
-      autocomplete="off"
-      spellcheck="false"
-    />
-  </div>
+  <div class="filter__row">
+    <div class="filter__search">
+      <Icon name="search" size={18} />
+      <label class="visually-hidden" for="filter-q">{filter.searchLabel}</label>
+      <input
+        id="filter-q"
+        class="filter__input"
+        type="search"
+        name="q"
+        placeholder={filter.searchPlaceholder}
+        autocomplete="off"
+        spellcheck="false"
+      />
+    </div>
 
-  <div class="filter__groups">
-    {
-      FACETS.filter((facet) => options[facet].length > 0).map((facet) => (
-        <fieldset class="filter__group" data-facet-group={facet}>
-          <legend class="filter__legend">{filter.facets[facet]}</legend>
-          <ul class="filter__chips">
-            {options[facet].map((option) => (
-              <li>
-                <button
-                  type="button"
-                  class="tag chip"
-                  data-facet={facet}
-                  data-value={option.slug}
-                  aria-pressed="false"
-                >
-                  {option.value}
-                  <span class="chip__count">{option.count}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </fieldset>
-      ))
-    }
+    <div class="filter__groups">
+      {
+        FACETS.filter((facet) => options[facet].length > 0).map((facet) => (
+          <details class="dropdown" data-facet-group={facet}>
+            <summary class="dropdown__toggle" data-facet={facet}>
+              <span class="dropdown__dot" aria-hidden="true"></span>
+              <span class="dropdown__label">{filter.facets[facet]}</span>
+              <span
+                class="dropdown__count"
+                data-count
+                data-template={filter.selectedCount}
+                hidden
+              ></span>
+            </summary>
+            <div class="dropdown__panel" role="group" aria-label={filter.facets[facet]}>
+              <ul class="dropdown__list">
+                {options[facet].map((option) => (
+                  <li>
+                    <label class="option">
+                      <input
+                        type="checkbox"
+                        data-facet={facet}
+                        data-value={option.slug}
+                      />
+                      <span class="option__text">{option.value}</span>
+                      <span class="option__count">{option.count}</span>
+                    </label>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </details>
+        ))
+      }
+    </div>
   </div>
 
   <div class="filter__footer">
@@ -70,23 +84,40 @@ const { filter } = site.ui;
 <style>
   .filter {
     display: grid;
-    gap: 1.1rem;
+    gap: 0.9rem;
     margin-bottom: 1.75rem;
-    padding: 1.1rem 1.25rem 1rem;
+    padding: 1rem 1.1rem;
     border: 1px solid var(--border);
     border-radius: var(--radius);
     background: var(--surface);
+    overflow: visible;
   }
 
   .filter[hidden] {
     display: none;
   }
 
+  /* Search + facet dropdowns share one row once there is room for it. */
+  .filter__row {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  @media (min-width: 40rem) {
+    .filter__row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
+    }
+  }
+
   .filter__search {
     position: relative;
     display: flex;
     align-items: center;
-    max-width: 28rem;
+    flex: 1 1 14rem;
+    max-width: 24rem;
     color: var(--text-muted);
   }
 
@@ -115,60 +146,164 @@ const { filter } = site.ui;
     outline-offset: 2px;
   }
 
+  /* One adaptive rule set: the dropdowns wrap and stretch to fill whatever width the row has. */
   .filter__groups {
-    display: grid;
-    gap: 0.9rem;
-  }
-
-  .filter__group {
-    display: grid;
-    gap: 0.5rem;
-    min-width: 0;
-    margin: 0;
-    padding: 0;
-    border: 0;
-  }
-
-  .filter__legend {
-    padding: 0;
-    color: var(--text-muted);
-    font-size: 0.78rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
-
-  .filter__chips {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.45rem;
+    gap: 0.5rem;
+    flex: 999 1 auto;
+    min-width: 0;
+  }
+
+  .dropdown {
+    position: relative;
+    flex: 1 1 9.5rem;
+    min-width: 0;
+  }
+
+  .dropdown__toggle {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.5rem;
+    padding: 0.4rem 0.9rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--bg);
+    color: var(--text);
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .dropdown__toggle::-webkit-details-marker {
+    display: none;
+  }
+
+  .dropdown__toggle:hover,
+  .dropdown[open] .dropdown__toggle,
+  .dropdown[data-active] .dropdown__toggle {
+    border-color: var(--accent);
+  }
+
+  .dropdown__toggle::after {
+    content: '';
+    flex: none;
+    width: 0.45rem;
+    height: 0.45rem;
+    margin-left: auto;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg);
+  }
+
+  .dropdown[open] .dropdown__toggle::after {
+    transform: rotate(-135deg);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .dropdown__toggle::after {
+      transition: transform 0.15s ease;
+    }
+  }
+
+  .dropdown__dot {
+    flex: none;
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    background: var(--text-muted);
+  }
+
+  .dropdown__toggle[data-facet='platforms'] .dropdown__dot {
+    background: var(--tag-platforms);
+  }
+
+  .dropdown__toggle[data-facet='technologies'] .dropdown__dot {
+    background: var(--tag-technologies);
+  }
+
+  .dropdown__toggle[data-facet='languages'] .dropdown__dot {
+    background: var(--tag-languages);
+  }
+
+  .dropdown__count {
+    min-width: 1.4rem;
+    padding: 0 0.4rem;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-align: center;
+  }
+
+  .dropdown__count[hidden] {
+    display: none;
+  }
+
+  .dropdown__panel {
+    position: absolute;
+    z-index: 20;
+    top: calc(100% + 0.4rem);
+    left: 0;
+    min-width: 100%;
+    width: max-content;
+    max-width: min(22rem, calc(100vw - 2 * var(--gutter)));
+    max-height: min(18rem, 60dvh);
+    overflow: auto;
+    padding: 0.4rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface-raised);
+    box-shadow: var(--shadow);
+  }
+
+  /* Keep the right-most dropdown's panel inside the viewport. */
+  .dropdown:last-child .dropdown__panel {
+    left: auto;
+    right: 0;
+  }
+
+  .dropdown__list {
+    display: grid;
+    gap: 0.1rem;
     list-style: none;
   }
 
-  .chip {
-    gap: 0.45rem;
-    padding-block: 0.25rem;
-    font-family: inherit;
+  .option {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 2.5rem;
+    padding: 0.35rem 0.6rem;
+    border-radius: 0.4rem;
     cursor: pointer;
-    transition:
-      background-color 0.15s,
-      color 0.15s;
+    color: var(--text);
   }
 
-  .chip:hover {
-    background: color-mix(in srgb, var(--tag-color) 24%, transparent);
+  .option:hover {
+    background: var(--accent-soft);
   }
 
-  .chip[aria-pressed='true'] {
-    border-color: var(--tag-color);
-    background: var(--tag-color);
-    color: var(--accent-ink);
+  .option input[type='checkbox'] {
+    flex: none;
+    width: 1.1rem;
+    height: 1.1rem;
+    margin: 0;
+    accent-color: var(--accent);
+    cursor: pointer;
   }
 
-  .chip__count {
-    font-size: 0.7rem;
-    font-weight: 500;
-    opacity: 0.75;
+  .option__text {
+    flex: 1;
+    overflow-wrap: anywhere;
+  }
+
+  .option__count {
+    color: var(--text-muted);
+    font-size: 0.75rem;
   }
 
   .filter__footer {
@@ -188,6 +323,7 @@ const { filter } = site.ui;
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
+    min-height: 2.5rem;
     padding: 0.3rem 0.8rem;
     border: 1px solid var(--border);
     border-radius: 999px;
@@ -218,10 +354,9 @@ const { filter } = site.ui;
     const status = form.querySelector<HTMLElement>('[data-status]');
     const reset = form.querySelector<HTMLButtonElement>('[data-reset]');
     const input = form.querySelector<HTMLInputElement>('input[name="q"]');
-    const chips = [...form.querySelectorAll<HTMLButtonElement>('.chip')];
-    const facets = [...form.querySelectorAll<HTMLElement>('[data-facet-group]')].map(
-      (group) => group.dataset.facetGroup as string,
-    );
+    const boxes = [...form.querySelectorAll<HTMLInputElement>('input[type="checkbox"][data-facet]')];
+    const dropdowns = [...form.querySelectorAll<HTMLDetailsElement>('details.dropdown')];
+    const facets = dropdowns.map((dropdown) => dropdown.dataset.facetGroup as string);
 
     const selected = new Map<string, Set<string>>(facets.map((facet) => [facet, new Set<string>()]));
     let query = '';
@@ -253,9 +388,22 @@ const { filter } = site.ui;
         item.hidden = !visible;
         if (visible) shown += 1;
       }
-      for (const chip of chips) {
-        const active = selected.get(chip.dataset.facet ?? '')?.has(chip.dataset.value ?? '') ?? false;
-        chip.setAttribute('aria-pressed', String(active));
+      for (const box of boxes) {
+        box.checked = selected.get(box.dataset.facet ?? '')?.has(box.dataset.value ?? '') ?? false;
+      }
+      for (const dropdown of dropdowns) {
+        const count = selected.get(dropdown.dataset.facetGroup ?? '')?.size ?? 0;
+        const badge = dropdown.querySelector<HTMLElement>('[data-count]');
+        if (badge) {
+          badge.textContent = String(count);
+          badge.hidden = count === 0;
+          badge.setAttribute(
+            'aria-label',
+            (badge.dataset.template ?? '').replace('{count}', String(count)),
+          );
+        }
+        if (count > 0) dropdown.dataset.active = '';
+        else delete dropdown.dataset.active;
       }
       const active = query !== '' || [...selected.values()].some((set) => set.size > 0);
       if (reset) reset.hidden = !active;
@@ -281,16 +429,44 @@ const { filter } = site.ui;
     });
     form.addEventListener('submit', (event) => event.preventDefault());
 
-    for (const chip of chips) {
-      chip.addEventListener('click', () => {
-        const set = selected.get(chip.dataset.facet ?? '');
-        const value = chip.dataset.value ?? '';
+    for (const box of boxes) {
+      box.addEventListener('change', () => {
+        const set = selected.get(box.dataset.facet ?? '');
+        const value = box.dataset.value ?? '';
         if (!set) return;
-        if (set.has(value)) set.delete(value);
-        else set.add(value);
+        if (box.checked) set.add(value);
+        else set.delete(value);
         update();
       });
     }
+
+    // Only one dropdown stays open at a time; it remains open while selecting.
+    for (const dropdown of dropdowns) {
+      dropdown.addEventListener('toggle', () => {
+        if (dropdown.open) {
+          for (const other of dropdowns) {
+            if (other !== dropdown) other.open = false;
+          }
+        }
+      });
+    }
+
+    document.addEventListener('pointerdown', (event) => {
+      const target = event.target as Node | null;
+      for (const dropdown of dropdowns) {
+        if (dropdown.open && target && !dropdown.contains(target)) dropdown.open = false;
+      }
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape') return;
+      for (const dropdown of dropdowns) {
+        if (dropdown.open) {
+          dropdown.open = false;
+          dropdown.querySelector<HTMLElement>('summary')?.focus();
+        }
+      }
+    });
 
     reset?.addEventListener('click', () => {
       query = '';
