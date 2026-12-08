@@ -22,31 +22,53 @@ const displayUrl = (url: string): string =>
 <BaseLayout>
   <section class="hero bg-circuit" id="about" aria-labelledby="hero-title">
     <div class="container hero__inner">
-      <div class="hero__text">
-        <p class="eyebrow">{profile.headline}</p>
-        <h1 id="hero-title">{profile.name}</h1>
+      <div class="hero__head">
+        <div class="hero__title">
+          <p class="eyebrow">{profile.headline}</p>
+          <h1 id="hero-title">{profile.name}</h1>
+        </div>
         <blockquote class="hero__quote">{profile.quote}</blockquote>
+
+        <div class="hero__media">
+          <div class="avatar">
+            <Image
+              src={profile.avatar}
+              alt={profile.avatarAlt}
+              widths={[240, 360, 480]}
+              sizes="(min-width: 60rem) 13rem, 22vw"
+              loading="eager"
+              fetchpriority="high"
+              class="avatar__image"
+            />
+            <Image src={logo} alt="" width={72} height={72} class="avatar__badge" />
+          </div>
+        </div>
+      </div>
+
+      <div class="hero__body">
         <div class="hero__summaries">
           {profile.summary.map((paragraph) => <p class="hero__summary">{paragraph}</p>)}
         </div>
 
-        <div class="hero__actions">
-          <a class="button button--primary" href="#projects">
-            {ui.projectsTitle}
-            <Icon name="arrow-right" size={18} />
-          </a>
-          <ul class="contacts" aria-label={ui.linksTitle}>
-            {
-              profile.links.map((link) => (
-                <li>
-                  <a class="contact" href={link.url} rel="me noopener" title={displayUrl(link.url)}>
-                    <Icon name={link.icon} size={18} />
-                    <span>{link.label}</span>
-                  </a>
-                </li>
-              ))
-            }
-          </ul>
+        <div class="hero__aside">
+          <div class="hero__actions">
+            <a class="button button--primary" href="#projects">
+              {ui.projectsTitle}
+              <Icon name="arrow-right" size={18} />
+            </a>
+            <ul class="contacts" aria-label={ui.linksTitle}>
+              {
+                profile.links.map((link) => (
+                  <li>
+                    <a class="contact" href={link.url} rel="me noopener" title={displayUrl(link.url)}>
+                      <Icon name={link.icon} size={18} />
+                      <span>{link.label}</span>
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
         </div>
 
         <ul class="stats">
@@ -63,21 +85,6 @@ const displayUrl = (url: string): string =>
             <span class="stat__label">{ui.projectsCount}</span>
           </li>
         </ul>
-      </div>
-
-      <div class="hero__media">
-        <div class="avatar">
-          <Image
-            src={profile.avatar}
-            alt={profile.avatarAlt}
-            widths={[320, 480, 640]}
-            sizes="(min-width: 48rem) 18rem, 30vw"
-            loading="eager"
-            fetchpriority="high"
-            class="avatar__image"
-          />
-          <Image src={logo} alt="" width={72} height={72} class="avatar__badge" />
-        </div>
       </div>
     </div>
   </section>
@@ -117,17 +124,30 @@ const displayUrl = (url: string): string =>
 
   .hero__inner {
     display: grid;
-    align-items: center;
-    gap: clamp(1.25rem, 4vw, 3rem);
+    gap: clamp(1rem, 3vw, 2rem);
   }
 
-  .hero__text {
+  /* Name + sub-line on the left, avatar on the right. On narrow screens the quote
+     drops under both; from 40rem it sits beside the avatar too. */
+  .hero__head {
     display: grid;
-    gap: 0.8rem;
-    justify-items: start;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'title media'
+      'quote quote';
+    align-items: center;
+    column-gap: clamp(1.4rem, 4vw, 3rem);
+    row-gap: 0.8rem;
   }
 
-  .hero__text h1 {
+  .hero__title {
+    grid-area: title;
+    display: grid;
+    gap: 0.5rem;
+    align-self: end;
+  }
+
+  .hero__title h1 {
     font-size: clamp(2rem, 4.5vw, 3rem);
     background: linear-gradient(120deg, var(--text) 30%, var(--accent));
     -webkit-background-clip: text;
@@ -136,6 +156,9 @@ const displayUrl = (url: string): string =>
   }
 
   .hero__quote {
+    grid-area: quote;
+    align-self: start;
+    max-width: 48rem;
     margin: 0;
     padding-left: 1rem;
     border-left: 3px solid var(--accent);
@@ -146,16 +169,34 @@ const displayUrl = (url: string): string =>
     line-height: 1.45;
   }
 
+  /* Description lives in its own block below the head; from 60rem the summary and the
+     contacts/stats sit side by side. */
+  .hero__body {
+    display: grid;
+    gap: 1.25rem;
+    padding: clamp(1rem, 2.5vw, 1.5rem);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: color-mix(in srgb, var(--surface) 85%, transparent);
+  }
+
   .hero__summaries {
     display: grid;
-    gap: 0.5rem;
+    gap: 0.6rem;
+    align-content: start;
   }
 
   .hero__summary {
-    max-width: 48rem;
+    max-width: 60rem;
     color: var(--text-muted);
     font-size: 0.95rem;
     line-height: 1.55;
+  }
+
+  .hero__aside {
+    display: grid;
+    gap: 0.75rem;
+    align-content: start;
   }
 
   .hero__actions {
@@ -163,7 +204,6 @@ const displayUrl = (url: string): string =>
     flex-wrap: wrap;
     align-items: center;
     gap: 0.75rem;
-    margin-top: 0.5rem;
   }
 
   .contacts {
@@ -203,10 +243,10 @@ const displayUrl = (url: string): string =>
   }
 
   .stats {
+    grid-column: 1 / -1;
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
-    margin-top: 0.25rem;
     list-style: none;
   }
 
@@ -236,14 +276,14 @@ const displayUrl = (url: string): string =>
   }
 
   .hero__media {
+    grid-area: media;
     display: grid;
-    justify-items: center;
-    order: -1;
+    justify-items: end;
   }
 
   .avatar {
     position: relative;
-    width: clamp(6.5rem, 28vw, 18rem);
+    width: clamp(6rem, 22vw, 13rem);
     aspect-ratio: 1;
   }
 
@@ -296,13 +336,18 @@ const displayUrl = (url: string): string =>
     text-align: center;
   }
 
-  @media (min-width: 48rem) {
-    .hero__inner {
-      grid-template-columns: minmax(0, 1fr) auto;
+  @media (min-width: 40rem) {
+    .hero__head {
+      grid-template-areas:
+        'title media'
+        'quote media';
     }
+  }
 
-    .hero__media {
-      order: 0;
+  @media (min-width: 60rem) {
+    .hero__body {
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: clamp(1.5rem, 3vw, 2.5rem);
     }
   }
 </style>
