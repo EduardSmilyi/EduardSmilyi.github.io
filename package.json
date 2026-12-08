@@ -1,6 +1,6 @@
 {
   "name": "eduardsmilyi-portfolio",
-  "version": "0.0.1",
+  "version": "0.5.1",
   "private": true,
   "type": "module",
   "description": "Eduard Smilyi - personal portfolio (Astro, GitHub Pages)",
