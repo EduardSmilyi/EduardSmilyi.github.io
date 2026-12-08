@@ -95,6 +95,38 @@ const profile = (await getEntry('profile', 'main'))!.data;
   </body>
 </html>
 
+<!-- Highlights the nav link of the section that is in view. Only acts on pages where the
+     links point at sections of the current page (the home page); without JavaScript nothing is highlighted. -->
+<script>
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('.nav a')].filter(
+    (link) => link.hash !== '' && link.pathname === location.pathname,
+  );
+  const sections = links.flatMap((link) => {
+    const section = document.getElementById(link.hash.slice(1));
+    return section ? [{ link, section }] : [];
+  });
+
+  if (sections.length > 0) {
+    const mark = (active: HTMLAnchorElement | null) => {
+      for (const { link } of sections) {
+        if (link === active) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+      }
+    };
+
+    // A thin band a third of the way down the viewport: the section crossing it is the current one.
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) mark(sections.find(({ section }) => section === entry.target)?.link ?? null);
+        }
+      },
+      { rootMargin: '-33% 0px -66% 0px' },
+    );
+    for (const { section } of sections) observer.observe(section);
+  }
+</script>
+
 <style>
   .site-header {
     position: sticky;
@@ -163,6 +195,12 @@ const profile = (await getEntry('profile', 'main'))!.data;
   .nav a:hover {
     background: var(--accent-soft);
     color: var(--text);
+  }
+
+  /* Set by the script below for the section currently in view. */
+  .nav a[aria-current='location'] {
+    background: var(--accent-soft);
+    color: var(--accent);
   }
 
   .site-footer {

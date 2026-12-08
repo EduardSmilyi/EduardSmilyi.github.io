@@ -226,9 +226,12 @@ const meta = [data.company, data.period].filter(Boolean).join(' · ');
     color: var(--accent);
   }
 
+  /* Title block and video are centred in the header; the back link stays at the left edge. */
   .project__heading {
     display: grid;
     gap: 0.6rem;
+    justify-items: center;
+    text-align: center;
   }
 
   .project__heading h1 {
@@ -242,7 +245,9 @@ const meta = [data.company, data.period].filter(Boolean).join(' · ');
   }
 
   .project__media {
+    width: 100%;
     max-width: 52rem;
+    justify-self: center;
   }
 
   .project__media :global(.project__cover) {
