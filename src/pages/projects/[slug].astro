@@ -4,6 +4,7 @@ import { render } from 'astro:content';
 import Icon from '../../components/Icon.astro';
 import TagList from '../../components/TagList.astro';
 import VideoEmbed from '../../components/VideoEmbed.astro';
+import GalleryViewer from '../../components/GalleryViewer.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import site from '../../data/site.json';
 import { getProjects, projectUrl, type Project } from '../../lib/projects';
@@ -32,59 +33,104 @@ const meta = [data.company, data.period].filter(Boolean).join(' · ');
 ---
 
 <BaseLayout title={data.title} description={`${data.tagline}. ${data.summary}`} image={socialImage.src} type="article">
-  <article class="project container">
-    <a class="back" href="/#projects">
-      <Icon name="arrow-left" size={18} />
-      {ui.project.back}
-    </a>
+  <article class="project">
+    <header class="project__hero">
+      <Image
+        class="project__hero-bg"
+        src={data.cover}
+        alt=""
+        aria-hidden="true"
+        widths={[640, 960, 1280]}
+        sizes="100vw"
+        loading="eager"
+      />
+      <div class="container project__hero-inner">
+        <a class="back" href="/#projects">
+          <Icon name="arrow-left" size={18} />
+          {ui.project.back}
+        </a>
 
-    <header class="project__header">
-      {meta && <p class="eyebrow">{meta}</p>}
-      <h1>{data.title}</h1>
-      <p class="project__tagline">{data.tagline}</p>
+        <div class="project__heading">
+          {meta && <p class="eyebrow">{meta}</p>}
+          <h1>{data.title}</h1>
+          <p class="project__tagline">{data.tagline}</p>
+        </div>
+
+        <div class="project__media">
+          {
+            data.video ? (
+              <VideoEmbed url={data.video} title={data.title} poster={data.cover} posterAlt={data.coverAlt} />
+            ) : (
+              <Image
+                class="project__cover"
+                src={data.cover}
+                alt={data.coverAlt}
+                widths={[640, 960, 1280]}
+                sizes="(min-width: 56rem) 52rem, 100vw"
+                loading="eager"
+              />
+            )
+          }
+        </div>
+      </div>
     </header>
 
-    <div class="project__media">
-      {
-        data.video ? (
-          <VideoEmbed url={data.video} title={data.title} poster={data.cover} posterAlt={data.coverAlt} />
-        ) : (
-          <Image
-            class="project__cover"
-            src={data.cover}
-            alt={data.coverAlt}
-            widths={[640, 960, 1280]}
-            sizes="(min-width: 56rem) 52rem, 100vw"
-            loading="eager"
-          />
-        )
-      }
-    </div>
+    <div class="container project__content">
+      <section class="project__info" aria-labelledby="info-title">
+        <h2 class="visually-hidden" id="info-title">{ui.project.roleLabel} / {ui.project.tagsTitle}</h2>
 
-    <dl class="facts">
-      <div>
-        <dt>{ui.project.roleLabel}</dt>
-        <dd>{data.role}</dd>
-      </div>
-      {
-        data.company && (
+        <dl class="facts">
           <div>
-            <dt>{ui.project.companyLabel}</dt>
-            <dd>{data.company}</dd>
+            <dt>{ui.project.roleLabel}</dt>
+            <dd>{data.role}</dd>
           </div>
-        )
-      }
-      {
-        data.period && (
-          <div>
-            <dt>{ui.project.periodLabel}</dt>
-            <dd>{data.period}</dd>
-          </div>
-        )
-      }
-    </dl>
+          {
+            data.company && (
+              <div>
+                <dt>{ui.project.companyLabel}</dt>
+                <dd>{data.company}</dd>
+              </div>
+            )
+          }
+          {
+            data.period && (
+              <div>
+                <dt>{ui.project.periodLabel}</dt>
+                <dd>{data.period}</dd>
+              </div>
+            )
+          }
+        </dl>
 
-    <div class="project__layout">
+        <div class="project__info-row">
+          <section aria-labelledby="tags-title">
+            <h2 class="aside-title" id="tags-title">{ui.project.tagsTitle}</h2>
+            <TagList
+              linked
+              tags={{ platforms: data.platforms, technologies: data.technologies, languages: data.languages }}
+            />
+          </section>
+
+          {
+            data.links.length > 0 && (
+              <section aria-labelledby="links-title">
+                <h2 class="aside-title" id="links-title">{ui.project.linksTitle}</h2>
+                <ul class="links">
+                  {data.links.map((link) => (
+                    <li>
+                      <a class="button" href={link.url} target="_blank" rel="noopener">
+                        {link.label}
+                        <Icon name="external" size={16} />
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )
+          }
+        </div>
+      </section>
+
       <section class="project__work" aria-labelledby="work-title">
         <h2 id="work-title">{ui.project.workTitle}</h2>
         <div class="prose">
@@ -92,100 +138,77 @@ const meta = [data.company, data.period].filter(Boolean).join(' · ');
         </div>
       </section>
 
-      <aside class="project__aside">
-        <section aria-labelledby="tags-title">
-          <h2 class="aside-title" id="tags-title">{ui.project.tagsTitle}</h2>
-          <TagList
-            linked
-            tags={{ platforms: data.platforms, technologies: data.technologies, languages: data.languages }}
-          />
-        </section>
+      {data.gallery.length > 0 && <GalleryViewer items={data.gallery} />}
 
+      <nav class="pager" aria-label={ui.project.back}>
         {
-          data.links.length > 0 && (
-            <section aria-labelledby="links-title">
-              <h2 class="aside-title" id="links-title">{ui.project.linksTitle}</h2>
-              <ul class="links">
-                {data.links.map((link) => (
-                  <li>
-                    <a class="button" href={link.url} target="_blank" rel="noopener">
-                      {link.label}
-                      <Icon name="external" size={16} />
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </section>
+          previous ? (
+            <a class="pager__link" href={projectUrl(previous.id)} rel="prev">
+              <span class="pager__label">
+                <Icon name="arrow-left" size={16} />
+                {ui.project.previous}
+              </span>
+              <span class="pager__title">{previous.data.title}</span>
+            </a>
+          ) : (
+            <span />
           )
         }
-      </aside>
+        {
+          next ? (
+            <a class="pager__link pager__link--next" href={projectUrl(next.id)} rel="next">
+              <span class="pager__label">
+                {ui.project.next}
+                <Icon name="arrow-right" size={16} />
+              </span>
+              <span class="pager__title">{next.data.title}</span>
+            </a>
+          ) : (
+            <span />
+          )
+        }
+      </nav>
     </div>
-
-    {
-      data.gallery.length > 0 && (
-        <section class="gallery" aria-labelledby="gallery-title">
-          <h2 id="gallery-title">{ui.project.galleryTitle}</h2>
-          <ul class="gallery__grid">
-            {data.gallery.map((item) => (
-              <li>
-                <a
-                  href={item.src.src}
-                  target="_blank"
-                  rel="noopener"
-                  aria-label={`${ui.project.openImage}: ${item.alt}`}
-                >
-                  <Image
-                    src={item.src}
-                    alt={item.alt}
-                    widths={[360, 540, 720]}
-                    sizes="(min-width: 64rem) 22rem, (min-width: 40rem) 45vw, 92vw"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )
-    }
-
-    <nav class="pager" aria-label={ui.project.back}>
-      {
-        previous ? (
-          <a class="pager__link" href={projectUrl(previous.id)} rel="prev">
-            <span class="pager__label">
-              <Icon name="arrow-left" size={16} />
-              {ui.project.previous}
-            </span>
-            <span class="pager__title">{previous.data.title}</span>
-          </a>
-        ) : (
-          <span />
-        )
-      }
-      {
-        next ? (
-          <a class="pager__link pager__link--next" href={projectUrl(next.id)} rel="next">
-            <span class="pager__label">
-              {ui.project.next}
-              <Icon name="arrow-right" size={16} />
-            </span>
-            <span class="pager__title">{next.data.title}</span>
-          </a>
-        ) : (
-          <span />
-        )
-      }
-    </nav>
   </article>
 </BaseLayout>
 
 <style>
-  .project {
+  /* Hero header: the cover art as a blurred, darkened backdrop. It is always dark,
+     so the header tokens are pinned to the dark palette in both colour themes. */
+  .project__hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border-bottom: 1px solid var(--border);
+    padding-block: clamp(1.25rem, 4vw, 2.5rem);
+    color: var(--white);
+    --accent: var(--cyan);
+    --text: var(--white);
+    --text-muted: color-mix(in srgb, var(--white) 78%, transparent);
+  }
+
+  .project__hero :global(.project__hero-bg) {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: blur(1.25rem) brightness(0.6) saturate(1.2);
+    transform: scale(1.15); /* hides the blurred edges */
+  }
+
+  .project__hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(to bottom, rgb(0 0 0 / 0.15), color-mix(in srgb, var(--bg-deep) 65%, transparent));
+  }
+
+  .project__hero-inner {
     display: grid;
-    gap: clamp(1.25rem, 3vw, 2rem);
-    padding-block: 2rem clamp(3rem, 8vw, 5rem);
+    gap: clamp(1rem, 3vw, 1.75rem);
   }
 
   .back {
@@ -203,9 +226,13 @@ const meta = [data.company, data.period].filter(Boolean).join(' · ');
     color: var(--accent);
   }
 
-  .project__header {
+  .project__heading {
     display: grid;
     gap: 0.6rem;
+  }
+
+  .project__heading h1 {
+    color: var(--text);
   }
 
   .project__tagline {
@@ -227,15 +254,64 @@ const meta = [data.company, data.period].filter(Boolean).join(' · ');
     box-shadow: var(--shadow);
   }
 
-  .project__layout {
+  .project__content {
     display: grid;
-    gap: 2.5rem;
-    align-items: start;
+    gap: clamp(1.5rem, 4vw, 2.5rem);
+    padding-block: clamp(1.5rem, 4vw, 2.5rem) clamp(3rem, 8vw, 5rem);
+  }
+
+  .project__info {
+    display: grid;
+    gap: 1.25rem;
+    padding: clamp(1rem, 2.5vw, 1.5rem);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+    gap: 0.9rem 1.5rem;
+    margin: 0;
+  }
+
+  .facts dt {
+    color: var(--text-muted);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .facts dd {
+    margin: 0.1rem 0 0;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+
+  .project__info-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem 2.5rem;
+    border-top: 1px solid var(--border);
+    padding-top: 1.25rem;
+  }
+
+  /* Tags get the wider share; links stay compact when present. With only tags
+     the first-child rule wins, so they claim the whole row. */
+  .project__info-row > section {
+    flex: 1 1 12rem;
+  }
+
+  .project__info-row > section:first-child {
+    flex: 3 1 20rem;
   }
 
   .project__work {
     display: grid;
     gap: 1rem;
+    max-width: 60rem;
   }
 
   .prose :global(ul) {
@@ -264,41 +340,6 @@ const meta = [data.company, data.period].filter(Boolean).join(' · ');
     margin-top: 0.4rem;
   }
 
-  .project__aside {
-    display: grid;
-    gap: 1.5rem;
-    padding: 1.25rem;
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    background: var(--surface);
-  }
-
-  .facts {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
-    gap: 0.9rem 1.5rem;
-    max-width: 52rem;
-    margin: 0;
-    padding: 1rem 1.25rem;
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    background: var(--surface);
-  }
-
-  .facts dt {
-    color: var(--text-muted);
-    font-size: 0.78rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
-
-  .facts dd {
-    margin: 0.1rem 0 0;
-    font-weight: 500;
-    overflow-wrap: anywhere;
-  }
-
   .aside-title {
     margin-bottom: 0.6rem;
     color: var(--text-muted);
@@ -314,39 +355,6 @@ const meta = [data.company, data.period].filter(Boolean).join(' · ');
     flex-wrap: wrap;
     gap: 0.5rem;
     list-style: none;
-  }
-
-  .gallery {
-    display: grid;
-    gap: 1.25rem;
-  }
-
-  .gallery__grid {
-    display: grid;
-    gap: 1rem;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
-    list-style: none;
-  }
-
-  .gallery__grid a {
-    display: block;
-    overflow: hidden;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    background: var(--bg-deep);
-  }
-
-  .gallery__grid :global(img) {
-    width: 100%;
-    aspect-ratio: 16 / 10;
-    object-fit: cover;
-    transition: transform 0.4s;
-  }
-
-  @media (hover: hover) {
-    .gallery__grid a:hover :global(img) {
-      transform: scale(1.04);
-    }
   }
 
   .pager {
@@ -394,20 +402,5 @@ const meta = [data.company, data.period].filter(Boolean).join(' · ');
     font-family: var(--font-heading-stack);
     font-weight: 600;
     overflow-wrap: anywhere;
-  }
-
-  @media (min-width: 60rem) {
-    .project__layout {
-      grid-template-columns: minmax(0, 1fr) clamp(17rem, 26vw, 22rem);
-      gap: 3rem;
-    }
-  }
-
-  /* Sticky aside only when there is vertical room for it to be useful. */
-  @media (min-width: 60rem) and (min-height: 40rem) {
-    .project__aside {
-      position: sticky;
-      top: calc(var(--header-height) + 1.5rem);
-    }
   }
 </style>

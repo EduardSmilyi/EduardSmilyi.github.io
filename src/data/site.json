@@ -35,6 +35,9 @@
       "result": "Showing {shown} of {total} projects",
       "selectedCount": "{count} selected",
       "empty": "No projects match these filters.",
+      "optionsPlaceholder": "Filter…",
+      "optionsLabel": "Filter options",
+      "noOptions": "No matching options",
       "facets": {
         "platforms": "Platforms",
         "technologies": "Technologies",
@@ -55,7 +58,12 @@
       "watchOnYoutube": "Watch on YouTube",
       "previous": "Previous project",
       "next": "Next project",
-      "openImage": "Open image in full size"
+      "openImage": "Open image in full size",
+      "viewerLabel": "Image viewer",
+      "viewerClose": "Close image viewer",
+      "viewerPrev": "Previous image",
+      "viewerNext": "Next image",
+      "viewerCounter": "{current} / {total}"
     },
     "notFound": {
       "title": "Page not found",
