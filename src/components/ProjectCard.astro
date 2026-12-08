@@ -54,11 +54,20 @@ const { id, data } = project;
     transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
   }
 
-  .card:hover,
   .card:has(.card__link:focus-visible) {
     border-color: var(--accent);
-    transform: translateY(-3px);
-    box-shadow: var(--shadow);
+  }
+
+  @media (hover: hover) {
+    .card:hover {
+      border-color: var(--accent);
+      transform: translateY(-3px);
+      box-shadow: var(--shadow);
+    }
+
+    .card:hover .card__media :global(img) {
+      transform: scale(1.04);
+    }
   }
 
   .card__media {
@@ -74,16 +83,11 @@ const { id, data } = project;
     transition: transform 0.4s;
   }
 
-  .card:hover .card__media :global(img),
-  .card:has(.card__link:focus-visible) .card__media :global(img) {
-    transform: scale(1.04);
-  }
-
   .card__body {
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
-    padding: 1rem 1.1rem 1.15rem;
+    padding: clamp(0.9rem, 2vw, 1.25rem);
     flex: 1;
   }
 
@@ -92,7 +96,7 @@ const { id, data } = project;
   }
 
   .card__title {
-    font-size: 1.1rem;
+    font-size: clamp(1.05rem, 1.2vw + 0.8rem, 1.25rem);
   }
 
   .card__link {
@@ -117,5 +121,6 @@ const { id, data } = project;
     color: var(--text-muted);
     font-size: 0.92rem;
     line-height: 1.55;
+    overflow-wrap: break-word;
   }
 </style>

@@ -44,7 +44,7 @@ const id = youtubeId(url);
           src={poster}
           alt={posterAlt}
           widths={[640, 960, 1280]}
-          sizes="(min-width: 64rem) 46rem, 100vw"
+          sizes="(min-width: 56rem) 52rem, 100vw"
           loading="eager"
           decoding="async"
         />
@@ -114,8 +114,8 @@ const id = youtubeId(url);
     z-index: 1;
     display: grid;
     place-items: center;
-    width: 4.5rem;
-    height: 4.5rem;
+    width: clamp(3.5rem, 12vw, 5rem);
+    height: clamp(3.5rem, 12vw, 5rem);
     border-radius: 50%;
     background: var(--accent);
     color: var(--accent-ink);
@@ -123,9 +123,14 @@ const id = youtubeId(url);
     transition: transform 0.2s;
   }
 
-  .video__poster:hover .video__play,
   .video__poster:focus-visible .video__play {
     transform: scale(1.08);
+  }
+
+  @media (hover: hover) {
+    .video__poster:hover .video__play {
+      transform: scale(1.08);
+    }
   }
 
   /* The img comes from <Image> and the iframe is created at runtime, so neither carries this

@@ -116,6 +116,7 @@ const profile = (await getEntry('profile', 'main'))!.data;
   .brand {
     display: inline-flex;
     align-items: center;
+    min-height: 2.75rem;
     gap: 0.7rem;
     color: var(--text);
     font-family: var(--font-heading-stack);
@@ -128,6 +129,17 @@ const profile = (await getEntry('profile', 'main'))!.data;
     height: 2.5rem;
   }
 
+  /* Mobile-first: the name is hidden on the narrowest screens and shown from 30rem up. */
+  .brand__name {
+    display: none;
+  }
+
+  @media (min-width: 30rem) {
+    .brand__name {
+      display: inline;
+    }
+  }
+
   .nav {
     display: flex;
     gap: 0.25rem;
@@ -135,7 +147,9 @@ const profile = (await getEntry('profile', 'main'))!.data;
   }
 
   .nav a {
-    display: block;
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
     padding: 0.45rem 0.8rem;
     border-radius: 999px;
     color: var(--text-muted);
@@ -162,9 +176,17 @@ const profile = (await getEntry('profile', 'main'))!.data;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
+    justify-content: center;
     gap: 1rem;
     padding-block: 1.5rem;
+    text-align: center;
+  }
+
+  @media (min-width: 40rem) {
+    .site-footer__inner {
+      justify-content: space-between;
+      text-align: left;
+    }
   }
 
   .social {
@@ -176,8 +198,8 @@ const profile = (await getEntry('profile', 'main'))!.data;
   .social a {
     display: grid;
     place-items: center;
-    width: 2.5rem;
-    height: 2.5rem;
+    width: 2.75rem;
+    height: 2.75rem;
     border-radius: 50%;
     color: var(--text-muted);
     transition:
@@ -188,11 +210,5 @@ const profile = (await getEntry('profile', 'main'))!.data;
   .social a:hover {
     background: var(--accent-soft);
     color: var(--accent);
-  }
-
-  @media (max-width: 30rem) {
-    .brand__name {
-      display: none;
-    }
   }
 </style>
