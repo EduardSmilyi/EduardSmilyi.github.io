@@ -23,52 +23,31 @@ const displayUrl = (url: string): string =>
   <section class="hero bg-circuit" id="about" aria-labelledby="hero-title">
     <div class="container hero__inner">
       <div class="hero__head">
+        <div class="hero__media">
+          <div class="avatar">
+            <Image
+                src={profile.avatar}
+                alt={profile.avatarAlt}
+                widths={[240, 360, 480]}
+                sizes="(min-width: 60rem) 13rem, 22vw"
+                loading="eager"
+                fetchpriority="high"
+                class="avatar__image"
+            />
+            <Image src={logo} alt="" width={72} height={72} class="avatar__badge" />
+          </div>
+        </div>
+
         <div class="hero__title">
           <p class="eyebrow">{profile.headline}</p>
           <h1 id="hero-title">{profile.name}</h1>
         </div>
         <blockquote class="hero__quote">{profile.quote}</blockquote>
-
-        <div class="hero__media">
-          <div class="avatar">
-            <Image
-              src={profile.avatar}
-              alt={profile.avatarAlt}
-              widths={[240, 360, 480]}
-              sizes="(min-width: 60rem) 13rem, 22vw"
-              loading="eager"
-              fetchpriority="high"
-              class="avatar__image"
-            />
-            <Image src={logo} alt="" width={72} height={72} class="avatar__badge" />
-          </div>
-        </div>
       </div>
 
       <div class="hero__body">
         <div class="hero__summaries">
           {profile.summary.map((paragraph) => <p class="hero__summary">{paragraph}</p>)}
-        </div>
-
-        <div class="hero__aside">
-          <div class="hero__actions">
-            <a class="button button--primary" href="#projects">
-              {ui.projectsTitle}
-              <Icon name="arrow-right" size={18} />
-            </a>
-            <ul class="contacts" aria-label={ui.linksTitle}>
-              {
-                profile.links.map((link) => (
-                  <li>
-                    <a class="contact" href={link.url} rel="me noopener" title={displayUrl(link.url)}>
-                      <Icon name={link.icon} size={18} />
-                      <span>{link.label}</span>
-                    </a>
-                  </li>
-                ))
-              }
-            </ul>
-          </div>
         </div>
 
         <ul class="stats">
@@ -84,6 +63,25 @@ const displayUrl = (url: string): string =>
             <span class="stat__value">{projects.length}</span>
             <span class="stat__label">{ui.projectsCount}</span>
           </li>
+        </ul>
+      </div>
+
+      <div class="hero__actions">
+        <a class="button button--primary" href="#projects">
+          {ui.projectsTitle}
+          <Icon name="arrow-right" size={18} />
+        </a>
+        <ul class="contacts" aria-label={ui.linksTitle}>
+          {
+            profile.links.map((link) => (
+              <li>
+                <a class="contact" href={link.url} rel="me noopener" title={displayUrl(link.url)}>
+                  <Icon name={link.icon} size={18} />
+                  <span>{link.label}</span>
+                </a>
+              </li>
+            ))
+          }
         </ul>
       </div>
     </div>
@@ -127,13 +125,13 @@ const displayUrl = (url: string): string =>
     gap: clamp(1rem, 3vw, 2rem);
   }
 
-  /* Name + sub-line on the left, avatar on the right. On narrow screens the quote
+  /* Avatar on the left, name + sub-line to its right. On narrow screens the quote
      drops under both; from 40rem it sits beside the avatar too. */
   .hero__head {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: auto minmax(0, 1fr);
     grid-template-areas:
-      'title media'
+      'media title'
       'quote quote';
     align-items: center;
     column-gap: clamp(1.4rem, 4vw, 3rem);
@@ -145,6 +143,8 @@ const displayUrl = (url: string): string =>
     display: grid;
     gap: 0.5rem;
     align-self: end;
+    justify-self: start;
+    text-align: left;
   }
 
   .hero__title h1 {
@@ -158,6 +158,8 @@ const displayUrl = (url: string): string =>
   .hero__quote {
     grid-area: quote;
     align-self: start;
+    justify-self: start;
+    text-align: left;
     max-width: 48rem;
     margin: 0;
     padding-left: 1rem;
@@ -169,11 +171,13 @@ const displayUrl = (url: string): string =>
     line-height: 1.45;
   }
 
-  /* Description lives in its own block below the head; from 60rem the summary and the
-     contacts/stats sit side by side. */
+  /* Summary and stats share one card: a wrapping flex row, so on narrow cards the
+     stats drop under the summary by themselves — no breakpoint needed. */
   .hero__body {
-    display: grid;
-    gap: 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: clamp(1.25rem, 3vw, 2.5rem);
     padding: clamp(1rem, 2.5vw, 1.5rem);
     border: 1px solid var(--border);
     border-radius: var(--radius);
@@ -181,6 +185,8 @@ const displayUrl = (url: string): string =>
   }
 
   .hero__summaries {
+    flex: 3 1 24rem;
+    min-width: 0;
     display: grid;
     gap: 0.6rem;
     align-content: start;
@@ -191,12 +197,6 @@ const displayUrl = (url: string): string =>
     color: var(--text-muted);
     font-size: 0.95rem;
     line-height: 1.55;
-  }
-
-  .hero__aside {
-    display: grid;
-    gap: 0.75rem;
-    align-content: start;
   }
 
   .hero__actions {
@@ -243,16 +243,19 @@ const displayUrl = (url: string): string =>
   }
 
   .stats {
-    grid-column: 1 / -1;
-    display: flex;
-    flex-wrap: wrap;
+    flex: 1 1 14rem;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
     gap: 0.5rem;
+    margin: 0;
+    padding: 0;
     list-style: none;
   }
 
   .stat {
     display: grid;
-    flex: 1 1 auto;
+    flex: none;
     gap: 0.1rem;
     min-width: 0;
     padding: 0.5rem 0.85rem;
@@ -278,7 +281,7 @@ const displayUrl = (url: string): string =>
   .hero__media {
     grid-area: media;
     display: grid;
-    justify-items: end;
+    justify-items: start;
   }
 
   .avatar {
@@ -339,15 +342,8 @@ const displayUrl = (url: string): string =>
   @media (min-width: 40rem) {
     .hero__head {
       grid-template-areas:
-        'title media'
-        'quote media';
-    }
-  }
-
-  @media (min-width: 60rem) {
-    .hero__body {
-      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-      gap: clamp(1.5rem, 3vw, 2.5rem);
+        'media title'
+        'media quote';
     }
   }
 </style>
