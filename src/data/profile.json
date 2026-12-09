@@ -1,0 +1,23 @@
+{
+  "main": {
+    "name": "Eduard Smilyi",
+    "headline": "Technical Lead | Senior Unity & C# .NET Developer",
+    "quote": "Every project I developed and delivered with reliability, care and precision.",
+    "summary": [
+      "I'm a Technical Lead and Senior Unity Developer with 11+ years of experience delivering games and interactive applications across PC, mobile, AR/VR and consoles.",
+      "I combine hands-on engineering with leadership: I architect scalable solutions (ECS DOTS, Entitas, dependency injection, MVP/MVVM), build asset streaming pipelines and tooling, set up CI/CD with Jenkins, TeamCity, GitLab and GitHub Actions, and mentor developers. I also bring AI tooling such as Claude Code, MCP and Ollama into my workflow."
+    ],
+    "avatar": "../assets/avatar.webp",
+    "avatarAlt": "Portrait of Eduard Smilyi in a navy suit and green tie",
+    "highlights": [
+      { "value": "11+", "label": "years in games and interactive apps" },
+      { "value": "PC · Mobile · AR/VR · Consoles", "label": "platforms I have shipped for" }
+    ],
+    "links": [
+      { "label": "LinkedIn", "url": "https://www.linkedin.com/in/eduard-smilyi", "icon": "linkedin" },
+      { "label": "YouTube", "url": "https://www.youtube.com/@EduardSmilyi", "icon": "youtube" },
+      { "label": "GitHub", "url": "https://github.com/EduardSmilyi", "icon": "github" },
+      { "label": "Email", "url": "mailto:eduard.smilyi@gmail.com", "icon": "mail" }
+    ]
+  }
+}

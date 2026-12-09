@@ -1,0 +1,550 @@
+---
+import { FACETS, type Facet, type FacetOption } from '../lib/projects';
+import site from '../data/site.json';
+import Icon from './Icon.astro';
+
+interface Props {
+  options: Record<Facet, FacetOption[]>;
+}
+
+const { options } = Astro.props;
+const { filter } = site.ui;
+---
+
+<!--
+  Progressive enhancement: the form stays hidden until the script below runs,
+  so visitors without JavaScript simply see the full project list.
+  The script filters elements marked [data-project] inside [data-project-list]:
+  name search + per-facet dropdowns of tag checkboxes (OR inside a facet, AND between facets),
+  synced to the URL query. Each facet is a native <details>; its checkboxes allow
+  multi-selection and the badge shows how many values are selected in that facet.
+  Every dropdown panel has its own sub-filter text box that hides non-matching options
+  while keeping their checkboxes selected.
+-->
+<form class="filter" data-filter hidden role="search" aria-label={filter.searchLabel} novalidate>
+  <div class="filter__search">
+    <Icon name="search" size={18} />
+    <label class="visually-hidden" for="filter-q">{filter.searchLabel}</label>
+    <input
+      id="filter-q"
+      class="filter__input"
+      type="search"
+      name="q"
+      placeholder={filter.searchPlaceholder}
+      autocomplete="off"
+      spellcheck="false"
+    />
+  </div>
+
+  <div class="filter__groups">
+    {
+      FACETS.filter((facet) => options[facet].length > 0).map((facet) => (
+        <details class="dropdown" data-facet-group={facet}>
+          <summary class="dropdown__toggle" data-facet={facet}>
+            <span class="dropdown__dot" aria-hidden="true"></span>
+            <span class="dropdown__label">{filter.facets[facet]}</span>
+            <span
+              class="dropdown__count"
+              data-count
+              data-template={filter.selectedCount}
+              hidden
+            ></span>
+          </summary>
+          <div class="dropdown__panel" role="group" aria-label={filter.facets[facet]}>
+            <div class="dropdown__filter">
+              <input
+                type="search"
+                class="dropdown__filter-input"
+                data-option-filter
+                autocomplete="off"
+                spellcheck="false"
+                placeholder={filter.optionsPlaceholder}
+                aria-label={`${filter.optionsLabel}: ${filter.facets[facet]}`}
+              />
+            </div>
+            <ul class="dropdown__list">
+              {options[facet].map((option) => (
+                <li>
+                  <label class="option">
+                    <input
+                      type="checkbox"
+                      data-facet={facet}
+                      data-value={option.slug}
+                    />
+                    <span class="option__text">{option.value}</span>
+                    <span class="option__count">{option.count}</span>
+                  </label>
+                </li>
+              ))}
+            </ul>
+            <p class="dropdown__empty" data-options-empty hidden>{filter.noOptions}</p>
+          </div>
+        </details>
+      ))
+    }
+  </div>
+
+  <div class="filter__footer">
+    <p class="filter__status" role="status" aria-live="polite" data-status data-template={filter.result}></p>
+    <button type="button" class="filter__reset" data-reset hidden>
+      <Icon name="x" size={16} />
+      {filter.reset}
+    </button>
+  </div>
+</form>
+
+<style>
+  .filter {
+    display: grid;
+    gap: 0.9rem;
+    margin-bottom: 1.75rem;
+    padding: 1rem 1.1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    overflow: visible;
+  }
+
+  .filter[hidden] {
+    display: none;
+  }
+
+  /* The search field spans the full width of the card on its own line. */
+  .filter__search {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    max-width: none;
+    flex: none;
+    color: var(--text-muted);
+  }
+
+  .filter__search :global(svg) {
+    position: absolute;
+    left: 0.9rem;
+    pointer-events: none;
+  }
+
+  .filter__input {
+    width: 100%;
+    padding: 0.65rem 1rem 0.65rem 2.5rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--bg);
+    color: var(--text);
+    font: inherit;
+  }
+
+  .filter__input::placeholder {
+    color: var(--text-muted);
+  }
+
+  .filter__input:focus-visible {
+    border-color: var(--accent);
+    outline-offset: 2px;
+  }
+
+  /* One adaptive rule set: the dropdowns share the line when there is room and wrap by themselves otherwise. */
+  .filter__groups {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+
+  .dropdown {
+    position: relative;
+    flex: 1 1 11rem;
+    min-width: 0;
+  }
+
+  .dropdown__toggle {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.5rem;
+    padding: 0.4rem 0.9rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--bg);
+    color: var(--text);
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .dropdown__toggle::-webkit-details-marker {
+    display: none;
+  }
+
+  .dropdown__toggle:hover,
+  .dropdown[open] .dropdown__toggle,
+  .dropdown[data-active] .dropdown__toggle {
+    border-color: var(--accent);
+  }
+
+  .dropdown__toggle::after {
+    content: '';
+    flex: none;
+    width: 0.45rem;
+    height: 0.45rem;
+    margin-left: auto;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg);
+  }
+
+  .dropdown[open] .dropdown__toggle::after {
+    transform: rotate(-135deg);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .dropdown__toggle::after {
+      transition: transform 0.15s ease;
+    }
+  }
+
+  .dropdown__dot {
+    flex: none;
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    background: var(--text-muted);
+  }
+
+  .dropdown__toggle[data-facet='platforms'] .dropdown__dot {
+    background: var(--tag-platforms);
+  }
+
+  .dropdown__toggle[data-facet='technologies'] .dropdown__dot {
+    background: var(--tag-technologies);
+  }
+
+  .dropdown__toggle[data-facet='languages'] .dropdown__dot {
+    background: var(--tag-languages);
+  }
+
+  .dropdown__count {
+    min-width: 1.4rem;
+    padding: 0 0.4rem;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-align: center;
+  }
+
+  .dropdown__count[hidden] {
+    display: none;
+  }
+
+  .dropdown__panel {
+    position: absolute;
+    z-index: 20;
+    top: calc(100% + 0.4rem);
+    left: 0;
+    min-width: 100%;
+    width: max-content;
+    max-width: min(22rem, calc(100vw - 2 * var(--gutter)));
+    max-height: min(18rem, 60dvh);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding: 0.4rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface-raised);
+    box-shadow: var(--shadow);
+  }
+
+  /* Keep the right-most dropdown's panel inside the viewport. */
+  .dropdown:last-child .dropdown__panel {
+    left: auto;
+    right: 0;
+  }
+
+  /* Sub-filter above the list stays pinned; only the option list scrolls. */
+  .dropdown__filter {
+    flex: none;
+    padding: 0.15rem 0.15rem 0.4rem;
+  }
+
+  .dropdown__filter-input {
+    width: 100%;
+    min-height: 2.5rem;
+    padding: 0.4rem 0.8rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--bg);
+    color: var(--text);
+    font: inherit;
+    font-size: 0.9rem;
+  }
+
+  .dropdown__filter-input::placeholder {
+    color: var(--text-muted);
+  }
+
+  .dropdown__filter-input:focus-visible {
+    border-color: var(--accent);
+    outline-offset: 2px;
+  }
+
+  .dropdown__list {
+    display: grid;
+    gap: 0.1rem;
+    list-style: none;
+    flex: 1 1 auto;
+    overflow: auto;
+    min-height: 0;
+  }
+
+  .dropdown__empty {
+    flex: none;
+    padding: 0.6rem;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+  }
+
+  .dropdown__empty[hidden] {
+    display: none;
+  }
+
+  .option {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 2.5rem;
+    padding: 0.35rem 0.6rem;
+    border-radius: 0.4rem;
+    cursor: pointer;
+    color: var(--text);
+  }
+
+  .option:hover {
+    background: var(--accent-soft);
+  }
+
+  .option input[type='checkbox'] {
+    flex: none;
+    width: 1.1rem;
+    height: 1.1rem;
+    margin: 0;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  .option__text {
+    flex: 1;
+    overflow-wrap: anywhere;
+  }
+
+  .option__count {
+    color: var(--text-muted);
+    font-size: 0.75rem;
+  }
+
+  .filter__footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .filter__status {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+  }
+
+  .filter__reset {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.5rem;
+    padding: 0.3rem 0.8rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    font-size: 0.85rem;
+    cursor: pointer;
+  }
+
+  .filter__reset[hidden] {
+    display: none;
+  }
+
+  .filter__reset:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+</style>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-filter]');
+  const list = document.querySelector<HTMLElement>('[data-project-list]');
+
+  if (form && list) {
+    const items = [...list.querySelectorAll<HTMLElement>('[data-project]')];
+    const empty = document.querySelector<HTMLElement>('[data-empty]');
+    const status = form.querySelector<HTMLElement>('[data-status]');
+    const reset = form.querySelector<HTMLButtonElement>('[data-reset]');
+    const input = form.querySelector<HTMLInputElement>('input[name="q"]');
+    const boxes = [...form.querySelectorAll<HTMLInputElement>('input[type="checkbox"][data-facet]')];
+    const dropdowns = [...form.querySelectorAll<HTMLDetailsElement>('details.dropdown')];
+    const facets = dropdowns.map((dropdown) => dropdown.dataset.facetGroup as string);
+
+    // A dropdown's own sub-filter text box: clears it and reveals every option.
+    const clearOptionFilter = (dropdown: HTMLDetailsElement) => {
+      const field = dropdown.querySelector<HTMLInputElement>('[data-option-filter]');
+      if (field) field.value = '';
+      const emptyNote = dropdown.querySelector<HTMLElement>('[data-options-empty]');
+      if (emptyNote) emptyNote.hidden = true;
+      for (const li of dropdown.querySelectorAll<HTMLElement>('.dropdown__list > li')) li.hidden = false;
+    };
+
+    const selected = new Map<string, Set<string>>(facets.map((facet) => [facet, new Set<string>()]));
+    let query = '';
+
+    // Restore state from the URL: ?q=text&platforms=pc,vr&technologies=unity
+    const params = new URLSearchParams(location.search);
+    query = (params.get('q') ?? '').trim().toLowerCase();
+    if (input) input.value = params.get('q') ?? '';
+    for (const facet of facets) {
+      for (const value of (params.get(facet) ?? '').split(',')) {
+        if (value) selected.get(facet)?.add(value);
+      }
+    }
+
+    const matches = (item: HTMLElement): boolean => {
+      if (query && !(item.dataset.name ?? '').includes(query)) return false;
+      return facets.every((facet) => {
+        const wanted = selected.get(facet)!;
+        if (wanted.size === 0) return true;
+        const tags = (item.getAttribute(`data-${facet}`) ?? '').split(' ');
+        return tags.some((tag) => wanted.has(tag));
+      });
+    };
+
+    const update = () => {
+      let shown = 0;
+      for (const item of items) {
+        const visible = matches(item);
+        item.hidden = !visible;
+        if (visible) shown += 1;
+      }
+      for (const box of boxes) {
+        box.checked = selected.get(box.dataset.facet ?? '')?.has(box.dataset.value ?? '') ?? false;
+      }
+      for (const dropdown of dropdowns) {
+        const count = selected.get(dropdown.dataset.facetGroup ?? '')?.size ?? 0;
+        const badge = dropdown.querySelector<HTMLElement>('[data-count]');
+        if (badge) {
+          badge.textContent = String(count);
+          badge.hidden = count === 0;
+          badge.setAttribute(
+            'aria-label',
+            (badge.dataset.template ?? '').replace('{count}', String(count)),
+          );
+        }
+        if (count > 0) dropdown.dataset.active = '';
+        else delete dropdown.dataset.active;
+      }
+      const active = query !== '' || [...selected.values()].some((set) => set.size > 0);
+      if (reset) reset.hidden = !active;
+      if (empty) empty.hidden = shown !== 0;
+      if (status) {
+        status.textContent = (status.dataset.template ?? '')
+          .replace('{shown}', String(shown))
+          .replace('{total}', String(items.length));
+      }
+
+      const next = new URLSearchParams();
+      if (query) next.set('q', input?.value.trim() ?? query);
+      for (const [facet, values] of selected) {
+        if (values.size > 0) next.set(facet, [...values].join(','));
+      }
+      const search = next.toString();
+      history.replaceState(null, '', `${location.pathname}${search ? `?${search}` : ''}${location.hash}`);
+    };
+
+    input?.addEventListener('input', () => {
+      query = input.value.trim().toLowerCase();
+      update();
+    });
+    form.addEventListener('submit', (event) => event.preventDefault());
+
+    for (const box of boxes) {
+      box.addEventListener('change', () => {
+        const set = selected.get(box.dataset.facet ?? '');
+        const value = box.dataset.value ?? '';
+        if (!set) return;
+        if (box.checked) set.add(value);
+        else set.delete(value);
+        update();
+      });
+    }
+
+    // Only one dropdown stays open at a time; it remains open while selecting.
+    for (const dropdown of dropdowns) {
+      const field = dropdown.querySelector<HTMLInputElement>('[data-option-filter]');
+      const optionList = dropdown.querySelector<HTMLElement>('.dropdown__list');
+      const emptyNote = dropdown.querySelector<HTMLElement>('[data-options-empty]');
+      field?.addEventListener('input', () => {
+        const needle = field.value.trim().toLowerCase();
+        let shown = 0;
+        for (const li of optionList?.querySelectorAll<HTMLElement>(':scope > li') ?? []) {
+          const text = li.querySelector<HTMLElement>('.option__text')?.textContent ?? '';
+          const visible = needle === '' || text.toLowerCase().includes(needle);
+          li.hidden = !visible;
+          if (visible) shown += 1;
+        }
+        if (emptyNote) emptyNote.hidden = shown !== 0;
+      });
+      dropdown.addEventListener('toggle', () => {
+        if (dropdown.open) {
+          for (const other of dropdowns) {
+            if (other !== dropdown) other.open = false;
+          }
+          if (window.matchMedia('(pointer: fine)').matches) field?.focus();
+        } else {
+          clearOptionFilter(dropdown);
+        }
+      });
+    }
+
+    document.addEventListener('pointerdown', (event) => {
+      const target = event.target as Node | null;
+      for (const dropdown of dropdowns) {
+        if (dropdown.open && target && !dropdown.contains(target)) dropdown.open = false;
+      }
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape') return;
+      for (const dropdown of dropdowns) {
+        if (dropdown.open) {
+          dropdown.open = false;
+          dropdown.querySelector<HTMLElement>('summary')?.focus();
+        }
+      }
+    });
+
+    reset?.addEventListener('click', () => {
+      query = '';
+      if (input) input.value = '';
+      for (const set of selected.values()) set.clear();
+      for (const dropdown of dropdowns) clearOptionFilter(dropdown);
+      update();
+      input?.focus();
+    });
+
+    form.hidden = false;
+    update();
+  }
+</script>

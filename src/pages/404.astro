@@ -1,0 +1,61 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import logo from '../assets/logo.webp';
+import site from '../data/site.json';
+
+const { ui } = site;
+const { notFound } = ui;
+---
+
+<BaseLayout title={notFound.title}>
+  <meta name="robots" content="noindex" slot="head" />
+
+  <section class="not-found bg-circuit">
+    <div class="container not-found__inner">
+      <Image src={logo} alt="" width={128} height={128} />
+      <p class="not-found__code" aria-hidden="true">404</p>
+      <h1>{notFound.title}</h1>
+      <p class="not-found__text">{notFound.text}</p>
+      <a class="button button--primary" href="/">
+        <Icon name="arrow-left" size={18} />
+        {notFound.action}
+      </a>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .not-found {
+    display: grid;
+    place-items: center;
+    min-height: calc(100vh - var(--header-height) - 6rem);
+    /* Re-declared with dvh so browsers that support it use the dynamic viewport height. */
+    min-height: calc(100dvh - var(--header-height) - 6rem);
+  }
+
+  .not-found__inner {
+    display: grid;
+    gap: 1rem;
+    justify-items: center;
+    text-align: center;
+    padding-block: clamp(2rem, 6vw, 3rem);
+  }
+
+  .not-found__code {
+    font-family: var(--font-heading-stack);
+    font-size: clamp(5rem, 22vw, 11rem);
+    line-height: 1;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 40%, var(--text)));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .not-found__text {
+    color: var(--text-muted);
+    max-width: 32rem;
+  }
+</style>

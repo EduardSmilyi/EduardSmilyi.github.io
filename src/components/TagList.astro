@@ -1,0 +1,57 @@
+---
+/**
+ * Tag chips grouped by facet (platforms / technologies / languages), in FACETS order.
+ * Pass `linked` to turn each tag into a link to the project list pre-filtered by that tag.
+ * Renders nothing when there are no tags.
+ */
+import { FACETS, facetUrl, type Facet } from '../lib/projects';
+import site from '../data/site.json';
+
+interface Props {
+  tags: Partial<Record<Facet, string[]>>;
+  linked?: boolean;
+}
+
+const { tags, linked = false } = Astro.props;
+
+const groups = FACETS
+  .map((facet) => ({ facet, values: tags[facet] ?? [] }))
+  .filter((group) => group.values.length > 0);
+---
+
+{
+  groups.length > 0 && (
+    <ul class="tag-list" role="list">
+      {groups.map(({ facet, values }) =>
+        values.map((value) => (
+          <li>
+            {
+              linked ? (
+                <a class="tag" data-facet={facet} href={facetUrl(facet, value)}>
+                  <span class="visually-hidden">{site.ui.filter.facets[facet]}: </span>
+                  {value}
+                </a>
+              ) : (
+                <span class="tag" data-facet={facet}>
+                  <span class="visually-hidden">{site.ui.filter.facets[facet]}: </span>
+                  {value}
+                </span>
+              )
+            }
+          </li>
+        ))
+      )}
+    </ul>
+  )
+}
+
+<style>
+  .tag-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+</style>
