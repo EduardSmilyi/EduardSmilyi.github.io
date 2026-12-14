@@ -31,6 +31,7 @@ const profile = (await getEntry('profile', 'main'))!.data;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
+    <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content={site.themeColor} />
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/png" href="/favicon.png" />
@@ -114,16 +115,19 @@ const profile = (await getEntry('profile', 'main'))!.data;
       }
     };
 
-    // A thin band a third of the way down the viewport: the section crossing it is the current one.
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) mark(sections.find(({ section }) => section === entry.target)?.link ?? null);
-        }
-      },
-      { rootMargin: '-33% 0px -66% 0px' },
-    );
-    for (const { section } of sections) observer.observe(section);
+    // The current section is the last one that has passed a third of the viewport height.
+    // The final section can be too short to get that far, so reaching the page end selects it.
+    const update = () => {
+      const atEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+      const current = atEnd
+        ? sections[sections.length - 1]
+        : sections.filter(({ section }) => section.getBoundingClientRect().top <= window.innerHeight / 3).pop();
+      mark(current?.link ?? null);
+    };
+
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    update();
   }
 </script>
 

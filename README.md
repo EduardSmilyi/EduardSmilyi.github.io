@@ -92,7 +92,7 @@ gallery:
 
 ## Design
 
-Design tokens (colors, fonts, radii, layout) live in `src/styles/global.css`. The dark teal + cyan theme is the default; a light theme is applied automatically via `prefers-color-scheme`.
+Design tokens (colors, fonts, radii, layout) live in `src/styles/global.css`. The site is dark-only (dark teal + cyan); there is no light theme.
 
 ## Deployment
 

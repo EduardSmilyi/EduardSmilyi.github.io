@@ -1,8 +1,8 @@
 /* Design tokens follow the Eduard Smilyi YouTube channel style: dark teal base, cyan accent,
-   Poppins headings, Inter body. The light theme is used when the visitor's system prefers light. */
+   Poppins headings, Inter body. The site is dark-only, whatever the visitor's system setting. */
 
 :root {
-  color-scheme: dark light;
+  color-scheme: dark;
 
   /* Brand palette */
   --teal-base: #122026;
@@ -11,7 +11,7 @@
   --cyan: #00e5ff;
   --white: #f0f4f7;
 
-  /* Semantic tokens (dark) */
+  /* Semantic tokens */
   --bg: var(--teal-base);
   --bg-deep: var(--teal-deep);
   --surface: #172c34;
@@ -41,27 +41,6 @@
   --radius: 1rem;
   --radius-sm: 0.5rem;
   --header-height: clamp(3rem, 8dvh, 4rem);
-}
-
-@media (prefers-color-scheme: light) {
-  :root {
-    --bg: #f2f8fa;
-    --bg-deep: #e6f0f3;
-    --surface: #ffffff;
-    --surface-raised: #ffffff;
-    --border: #c9dde3;
-    --text: #122026;
-    --text-muted: #44616b;
-    --accent: #007c91;
-    --accent-ink: #ffffff;
-    --accent-soft: color-mix(in srgb, #007c91 12%, transparent);
-    --grid-line: color-mix(in srgb, #007c91 8%, transparent);
-    --shadow: 0 10px 30px rgb(18 32 38 / 0.12);
-
-    --tag-platforms: #00697b;
-    --tag-technologies: #17753c;
-    --tag-languages: #a34e00;
-  }
 }
 
 *,

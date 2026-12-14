@@ -68,29 +68,6 @@ const displayUrl = (url: string): string =>
     </div>
   </section>
 
-  <section class="section links" id="links" aria-labelledby="links-title">
-    <div class="container">
-      <header class="section__header">
-        <h2 id="links-title">{ui.linksTitle}</h2>
-      </header>
-      <ul class="link-grid">
-        {
-          profile.links.map((link) => (
-            <li>
-              <a class="link-card" href={link.url} rel="me noopener">
-                <span class="link-card__icon"><Icon name={link.icon} size={24} /></span>
-                <span class="link-card__text">
-                  <span class="link-card__label">{link.label}</span>
-                  <span class="link-card__url">{displayUrl(link.url)}</span>
-                </span>
-              </a>
-            </li>
-          ))
-        }
-      </ul>
-    </div>
-  </section>
-
   <section class="section" id="projects" aria-labelledby="projects-title">
     <div class="container">
       <header class="section__header">
@@ -114,6 +91,29 @@ const displayUrl = (url: string): string =>
         }
       </ul>
       <p class="empty" data-empty hidden>{ui.filter.empty}</p>
+    </div>
+  </section>
+
+  <section class="section links" id="links" aria-labelledby="links-title">
+    <div class="container">
+      <header class="section__header">
+        <h2 id="links-title">{ui.linksTitle}</h2>
+      </header>
+      <ul class="link-grid">
+        {
+          profile.links.map((link) => (
+            <li>
+              <a class="link-card" href={link.url} rel="me noopener">
+                <span class="link-card__icon"><Icon name={link.icon} size={24} /></span>
+                <span class="link-card__text">
+                  <span class="link-card__label">{link.label}</span>
+                  <span class="link-card__url">{displayUrl(link.url)}</span>
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
     </div>
   </section>
 </BaseLayout>
@@ -301,6 +301,7 @@ const displayUrl = (url: string): string =>
   }
 
   .links {
+    border-top: 1px solid var(--border);
     background: var(--bg-deep);
   }
 

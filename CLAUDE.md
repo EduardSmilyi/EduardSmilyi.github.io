@@ -20,7 +20,7 @@ Tone: confident, concise, first-person, outcome-focused.
 - Commands: `npm ci` · `npm run dev` · `npm run build` (→ `dist/`) · `npm run preview`. Build must pass before any commit.
 - Deploy: GitHub Actions `.github/workflows/deploy.yml` on push to `main` (withastro/action → deploy-pages). Settings → Pages → Source must be **GitHub Actions**. Never commit `dist/`.
 - `public/.nojekyll` ships in the artifact; add `public/404.html` or `src/pages/404.astro`. `site` is set in `astro.config.mjs`; no `base` (root domain). Use Astro URL helpers/absolute `/` paths. Limits: 1 GB site, 100 GB/mo; publish delay up to ~10 min.
-- Quality bar: responsive (mobile-first), dark/light via `prefers-color-scheme`, semantic HTML, a11y (alt text, contrast, keyboard focus), Lighthouse ≥ 95, images via `astro:assets` (webp, lazy), no layout shift, SEO/OG meta tags.
+- Quality bar: responsive (mobile-first), dark theme only (no light theme), semantic HTML, a11y (alt text, contrast, keyboard focus), Lighthouse ≥ 95, images via `astro:assets` (webp, lazy), no layout shift, SEO/OG meta tags.
 - Layout: `src/{pages,layouts,components,styles,data}`, `public/` (static files, favicon), `astro.config.mjs`.
 
 ## Git
